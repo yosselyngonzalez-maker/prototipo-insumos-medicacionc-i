@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Prototipo — Gestor Crónicos e Internados</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{
+  --dark:#161b2e;--dark2:#1e2442;--teal:#00B8A9;--teal-l:#E1F5EE;--teal-d:#009e91;
+  --orange:#f59e0b;--red:#e53935;--green:#16a34a;--bg:#f0f2f7;--white:#fff;
+  --border:#e2e8f0;--text:#1a1a2e;--muted:#6b7280;--radius:8px;
+}
+body{background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* ===== HEADER ===== */
+.hdr{background:var(--dark);height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;z-index:50;position:relative}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.hdr-menu{background:none;border:none;color:#8892b0;cursor:pointer;font-size:20px;padding:4px;line-height:1}
+.logo{font-size:13px;font-weight:700;line-height:1.1}
+.logo span{color:var(--teal)}
+.hdr-title{color:#a0aec0;font-size:13px;padding-left:14px;border-left:1px solid #2d3561}
+.hdr-right{display:flex;align-items:center;gap:14px}
+.hdr-icon{background:none;border:none;color:#8892b0;cursor:pointer;font-size:18px;padding:4px;position:relative;line-height:1}
+.hdr-icon .badge{position:absolute;top:-3px;right:-3px;background:var(--orange);color:#fff;font-size:9px;font-weight:700;border-radius:50%;width:14px;height:14px;display:flex;align-items:center;justify-content:center}
+.hdr-user{text-align:right;cursor:pointer}
+.hdr-user strong{display:block;color:#e2e8f0;font-size:12px;font-weight:600}
+.hdr-user span{color:#64748b;font-size:10px}
+.breadcrumb{font-size:11px;color:#64748b;padding:6px 0 0 0}
+.breadcrumb a{color:var(--teal);cursor:pointer;text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.bc-sep{margin:0 4px}
+
+/* ===== LAYOUT ===== */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* ===== SIDEBAR ===== */
+.sidebar{background:var(--dark);width:52px;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:4px;flex-shrink:0;overflow:hidden;transition:width .2s}
+.sidebar.open{width:220px;align-items:flex-start}
+.sb-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;cursor:pointer;color:#64748b;transition:all .15s;white-space:nowrap;width:100%;min-width:0}
+.sb-item:hover{color:var(--teal);background:rgba(0,184,169,.1)}
+.sb-item.active{color:var(--teal);background:rgba(0,184,169,.15)}
+.sb-item .icon{font-size:18px;flex-shrink:0;width:24px;text-align:center}
+.sb-item .label{font-size:13px;overflow:hidden;opacity:0;transition:opacity .15s;min-width:0}
+.sidebar.open .sb-item .label{opacity:1}
+.sb-divider{width:32px;height:1px;background:#2d3561;margin:4px 0}
+.sidebar.open .sb-divider{width:calc(100% - 16px);margin:4px 8px}
+
+/* ===== MAIN CONTENT ===== */
+.main{flex:1;overflow-y:auto;padding:20px;background:var(--bg)}
+
+/* ===== PATIENT HEADER BAR ===== */
+.pat-bar{background:var(--white);border-radius:var(--radius);border:0.5px solid var(--border);padding:12px 16px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px}
+.pat-bar .field label{color:var(--muted);display:block;margin-bottom:1px}
+.pat-bar .field strong{color:var(--text);font-weight:600}
+.pat-bar .sgc-btn{grid-column:3;display:flex;align-items:flex-start;justify-content:flex-end}
+.pat-bar .sgc-btn button{padding:5px 12px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--muted);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px}
+
+/* ===== CARDS (HOME) ===== */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.card{background:var(--white);border:0.5px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .15s}
+.card:hover{border-color:var(--teal);box-shadow:0 2px 8px rgba(0,184,169,.1)}
+.card.alert{border-color:var(--red);border-width:1.5px}
+.card-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:18px}
+.card-num{font-size:22px;font-weight:700;color:var(--text);line-height:1}
+.card-label{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.2}
+.ic-blue{background:#dbeafe;color:#1d4ed8}
+.ic-red{background:#fee2e2;color:#dc2626}
+.ic-yellow{background:#fef9c3;color:#a16207}
+.ic-teal{background:var(--teal-l);color:#0f6e56}
+.ic-purple{background:#ede9fe;color:#6d28d9}
+.ic-orange{background:#ffedd5;color:#c2410c}
+.ic-gray{background:#f1f5f9;color:#475569}
+.ic-green{background:#dcfce7;color:#15803d}
+
+/* ===== HOME SECTIONS ===== */
+.home-bottom{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px}
+.section-box{background:var(--white);border:0.5px solid var(--border);border-radius:10px;padding:14px}
+.section-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px}
+.req-item{border-left:3px solid var(--red);padding:8px 10px;margin-bottom:8px;background:#fafafa;border-radius:0 var(--radius) var(--radius) 0;font-size:12px}
+.req-item strong{display:block;color:var(--text);margin-bottom:2px}
+.req-item span{color:var(--muted)}
+.turno-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;cursor:pointer}
+.turno-row:hover{background:var(--teal-l)}
+.turno-left{display:flex;align-items:center;gap:10px}
+.turno-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.turno-num{font-size:18px;font-weight:700;color:var(--text)}
+.turno-label{font-size:11px;color:var(--muted)}
+.empty-msg{color:var(--muted);font-size:12px;font-style:italic}
+
+/* ===== FILTERS ===== */
+.filters{background:var(--white);border:0.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.filter-row{display:grid;gap:10px;margin-bottom:10px}
+.filter-row.r5{grid-template-columns:130px 1fr 1fr 1fr 1fr}
+.filter-row.r1{grid-template-columns:1fr}
+.filter-adv{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.filter-adv button{background:none;border:0.5px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px}
+.filter-actions{display:flex;justify-content:flex-end;gap:8px}
+.fl{display:flex;flex-direction:column;gap:3px}
+.fl label{font-size:11px;color:var(--muted);font-weight:500}
+input,select,textarea{border:0.5px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;color:var(--text);background:var(--white);outline:none;width:100%}
+input:focus,select:focus{border-color:var(--teal)}
+input::placeholder{color:#9ca3af}
+.checkbox-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+.checkbox-row input[type=checkbox]{width:auto}
+
+/* ===== BUTTONS ===== */
+.btn{padding:6px 16px;border-radius:6px;font-size:13px;cursor:pointer;border:0.5px solid var(--border);background:var(--white);color:var(--text);transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:#f8fafc}
+.btn-primary{background:var(--teal);color:var(--white);border-color:var(--teal)}
+.btn-primary:hover{background:var(--teal-d)}
+.btn-primary:disabled{background:#9ca3af;border-color:#9ca3af;cursor:not-allowed}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-icon{padding:5px 8px}
+
+/* ===== TABS ===== */
+.tabs{display:flex;border-bottom:0.5px solid var(--border);margin-bottom:0;gap:0}
+.tab{padding:9px 18px;font-size:13px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:nowrap}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:500}
+.tab:hover:not(.active){color:var(--text)}
+
+/* ===== TABLE ===== */
+.tbl-wrap{background:var(--white);border:0.5px solid var(--border);border-radius:10px;overflow:hidden}
+.tbl-top{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:#f8fafc}
+th{padding:9px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;border-bottom:0.5px solid var(--border);white-space:nowrap}
+td{padding:9px 12px;font-size:13px;color:#374151;border-bottom:0.5px solid #f1f5f9;vertical-align:middle}
+tr:last-child>td{border-bottom:none}
+tr.data-row:hover>td{background:#f9fffe;cursor:pointer}
+tr.expand-row td{background:#f8fafc;padding:0}
+.expand-inner{padding:10px 14px}
+.expand-sub-table{width:100%;border-collapse:collapse}
+.expand-sub-table th{font-size:11px;font-weight:600;color:var(--muted);padding:5px 10px;text-transform:uppercase}
+.expand-sub-table td{font-size:12px;padding:6px 10px;border-bottom:0.5px solid #f1f5f9}
+.expand-sub-table tr:last-child td{border-bottom:none}
+
+/* ===== BADGES ===== */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-I{background:var(--teal-l);color:#0f6e56}
+.badge-M{background:#dbeafe;color:#1e40af}
+.badge-sol{border:1px solid var(--teal);color:var(--teal);background:transparent}
+.badge-apr{border:1px solid var(--teal);color:var(--teal);background:transparent}
+.badge-leve{border:1px solid var(--teal);color:var(--teal);background:transparent}
+.badge-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.dot-green{background:#16a34a}
+.dot-teal{background:var(--teal)}
+.dot-red{background:var(--red)}
+.dot-gray{background:#9ca3af}
+.orange-date{color:var(--orange);font-weight:500}
+
+/* ===== PAGINATION ===== */
+.pag{padding:10px 14px;border-top:0.5px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--muted)}
+.pag button{padding:3px 8px;border:0.5px solid var(--border);border-radius:4px;background:var(--white);cursor:pointer;color:var(--text);font-size:12px}
+.pag button:hover{background:var(--teal-l);border-color:var(--teal)}
+.pag select{width:auto;padding:3px 6px}
+
+/* ===== SINIESTRO DETAIL LEFT NAV ===== */
+.det-layout{display:flex;flex:1;gap:0;min-height:0}
+.det-nav{width:190px;background:var(--white);border-right:0.5px solid var(--border);flex-shrink:0;overflow-y:auto}
+.det-nav-item{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;cursor:pointer;color:var(--muted);border-left:3px solid transparent;transition:all .15s}
+.det-nav-item:hover{color:var(--teal);background:var(--teal-l)}
+.det-nav-item.active{color:var(--teal);border-left-color:var(--teal);background:var(--teal-l);font-weight:500}
+.det-nav-item.num{font-size:14px;font-weight:700;color:var(--text);background:#f8fafc}
+.det-nav-sep{height:0.5px;background:var(--border);margin:4px 0}
+.det-nav-close{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:12px;cursor:pointer;color:var(--muted);border-top:0.5px solid var(--border);margin-top:auto}
+.det-nav-close:hover{color:var(--red)}
+.det-main{flex:1;overflow-y:auto;padding:16px;background:var(--bg)}
+
+/* ===== DETAIL CARDS ===== */
+.det-card{background:var(--white);border:0.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.det-card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.det-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 16px;font-size:12px}
+.det-grid .item label{color:var(--muted);display:block;margin-bottom:1px}
+.det-grid .item strong{color:var(--text)}
+.det-action-bar{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;background:var(--white);border-top:0.5px solid var(--border)}
+
+/* ===== INSUMOS SECTION ===== */
+.ins-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ins-tabs{display:flex;gap:0;border-bottom:0.5px solid var(--border)}
+.ins-tab{padding:8px 16px;font-size:13px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s}
+.ins-tab.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:500}
+.info-unified{background:#fffbeb;border:0.5px solid #fde68a;border-radius:6px;padding:7px 12px;font-size:12px;color:#92400e;margin-bottom:10px;display:flex;gap:6px;align-items:center}
+.chev-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:2px;transition:transform .2s}
+.chev-btn.open{transform:rotate(90deg)}
+.dots-btn{background:none;border:0.5px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--muted);font-size:16px;line-height:1}
+.dots-btn:hover{background:var(--teal-l);color:var(--teal);border-color:var(--teal)}
+.expand-none{display:none}
+.expand-none.show{display:table-row}
+
+/* ===== DRAWER ===== */
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100}
+.drawer-overlay.open{display:block}
+.drawer{position:fixed;top:0;right:-520px;width:520px;height:100vh;background:var(--white);z-index:101;display:flex;flex-direction:column;transition:right .25s;box-shadow:-4px 0 24px rgba(0,0,0,.15)}
+.drawer.open{right:0}
+.drawer-hdr{padding:14px 18px;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.drawer-title{font-size:15px;font-weight:600;color:var(--text)}
+.drawer-body{flex:1;overflow-y:auto;padding:18px}
+.drawer-ftr{padding:12px 18px;border-top:0.5px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+
+/* ===== DRAWER FORM ===== */
+.dr-ts{font-size:11px;color:var(--muted);margin-bottom:14px}
+.items-tbl{width:100%;border-collapse:collapse;margin-bottom:10px}
+.items-tbl th{font-size:11px;font-weight:600;color:var(--muted);padding:6px 8px;background:#f8fafc;border-bottom:0.5px solid var(--border);text-align:left}
+.items-tbl td{padding:6px 8px;border-bottom:0.5px solid #f1f5f9;font-size:13px;vertical-align:middle}
+.items-tbl tr:last-child td{border-bottom:none}
+.add-row{display:grid;grid-template-columns:90px 1fr 70px 30px 30px;gap:6px;align-items:center;margin-bottom:12px;padding:8px;background:#f8fafc;border-radius:var(--radius);border:0.5px dashed var(--border)}
+.add-row label{font-size:10px;color:var(--muted);display:block;margin-bottom:2px}
+.btn-plus-circle{width:28px;height:28px;border-radius:50%;background:var(--teal);color:var(--white);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.btn-plus-circle:hover{background:var(--teal-d)}
+.btn-del{background:none;border:none;cursor:pointer;color:#ef4444;font-size:16px;padding:2px;line-height:1}
+.btn-add-more{width:100%;padding:8px;border:1.5px dashed #d1d5db;border-radius:var(--radius);background:#f9fafb;color:var(--muted);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px;transition:all .15s}
+.btn-add-more:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-l)}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:3px}
+.form-group label{font-size:12px;font-weight:500;color:#374151}
+.form-group label .req{color:var(--red)}
+.upload-zone{border:1.5px dashed var(--border);border-radius:var(--radius);padding:18px;text-align:center;background:#fafafa;margin-top:12px}
+.upload-icon{font-size:26px;color:var(--teal);margin-bottom:6px}
+.upload-hint{font-size:12px;color:var(--muted);margin-bottom:8px}
+.dr-tipo-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.dr-tipo-I{background:var(--teal-l);color:#0f6e56}
+.dr-tipo-M{background:#dbeafe;color:#1e40af}
+
+/* ===== DIALOG ===== */
+.dialog-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
+.dialog-overlay.open{display:flex}
+.dialog{background:var(--white);border-radius:12px;width:420px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.dialog-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px}
+.dialog-sep{height:0.5px;background:var(--border);margin-bottom:14px}
+.dialog-body{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.dialog-ftr{display:flex;justify-content:flex-end;gap:8px}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#166534;color:var(--white);padding:10px 18px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:transform .3s;z-index:300;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast-close{background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:14px;margin-left:8px;pointer-events:auto}
+
+/* ===== DROPDOWN ===== */
+.dropdown{position:relative;display:inline-block}
+.dd-menu{display:none;position:absolute;right:0;top:calc(100% + 4px);background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius);box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:50;min-width:170px;overflow:hidden}
+.dd-menu.open{display:block}
+.dd-item{padding:8px 14px;font-size:13px;color:#374151;cursor:pointer;display:flex;align-items:center;gap:7px}
+.dd-item:hover{background:var(--teal-l);color:var(--teal)}
+
+/* ===== CALENDAR (fake) ===== */
+.cal{background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px;position:absolute;z-index:60;width:240px;box-shadow:0 4px 16px rgba(0,0,0,.1);display:none}
+.cal.open{display:block}
+.cal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:500}
+.cal-hdr button{background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;padding:2px}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11px}
+.cal-day-name{text-align:center;color:var(--muted);padding:2px}
+.cal-day{text-align:center;padding:4px;cursor:pointer;border-radius:4px;color:var(--text)}
+.cal-day:hover{background:var(--teal-l);color:var(--teal)}
+.cal-day.today{background:var(--teal);color:var(--white);border-radius:50%}
+.cal-day.other{color:#d1d5db}
+
+/* ===== STEP INDICATOR ===== */
+.step-bar{display:flex;justify-content:flex-end;margin-bottom:10px}
+.step-num{font-size:11px;color:var(--muted);background:#f1f5f9;border-radius:20px;padding:3px 10px}
+
+/* ===== MISC ===== */
+.page-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:14px}
+.row{display:flex;align-items:center;gap:8px}
+.ml-auto{margin-left:auto}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--muted);padding:10px 14px;border-top:0.5px solid var(--border)}
+.legend span{display:flex;align-items:center;gap:4px}
+.notification-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);display:inline-block}
+hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
+</style>
+</head>
+<body>
+
+<!-- ======== SCREEN 1: LOGIN ======== -->
+<div id="s-login" class="screen active" style="background:#0d1117;align-items:center;justify-content:center">
+  <div style="background:#1a2035;border-radius:14px;padding:36px 40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:24px;font-weight:700;color:#e2e8f0;line-height:1">Colonia<span style="color:#00B8A9">Suiza</span><span style="color:#00B8A9">*</span></div>
+      <div style="font-size:13px;color:#64748b;margin-top:8px">Ingrese a su cuenta</div>
+    </div>
+    <div style="margin-bottom:14px;position:relative">
+      <label style="position:absolute;top:-8px;left:10px;background:#1a2035;padding:0 4px;font-size:11px;color:#00B8A9;z-index:1">Nombre de Usuario</label>
+      <input value="ayioperadort" style="background:#0d1117;border:1.5px solid #00B8A9;color:#e2e8f0;border-radius:8px;padding:10px 12px;font-size:14px"/>
+    </div>
+    <div style="margin-bottom:20px;position:relative">
+      <label style="position:absolute;top:-8px;left:10px;background:#1a2035;padding:0 4px;font-size:11px;color:#64748b;z-index:1">Contraseña</label>
+      <input type="password" value="12345678" style="background:#0d1117;border:1px solid #2d3561;color:#e2e8f0;border-radius:8px;padding:10px 12px;font-size:14px"/>
+    </div>
+    <button onclick="go('s-home')" style="width:100%;padding:11px;background:#00B8A9;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.3px">Ingresar</button>
+    <div style="text-align:center;margin-top:16px">
+      <a href="#" style="color:#00B8A9;font-size:12px;text-decoration:none;display:block;margin-bottom:6px">Cambiar Contraseña</a>
+      <a href="#" style="color:#00B8A9;font-size:12px;text-decoration:none">¿Olvidaste tu contraseña?</a>
+    </div>
+    <div style="text-align:center;margin-top:14px;font-size:11px;color:#475569;line-height:1.4">¿Necesitás ayuda? Comunicate con<br><a href="#" style="color:#00B8A9">mesa_glpi@colonia-suiza.com</a> o ingresá al <a href="#" style="color:#00B8A9">portal de soporte</a>.</div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 2: HOME ======== -->
+<div id="s-home" class="screen">
+  <div class="hdr">
+    <div class="hdr-left">
+      <button class="hdr-menu" onclick="toggleSidebar('sb-home')">☰</button>
+      <div class="logo"><span style="color:#fff">Colonia</span><br><span>Suiza</span>*</div>
+      <div class="hdr-title">Sistema de administración de siniestros</div>
+    </div>
+    <div class="hdr-right">
+      <button class="hdr-icon">🔍</button>
+      <button class="hdr-icon">🔔<span class="badge">6</span></button>
+      <button class="hdr-icon">💬</button>
+      <div class="hdr-user" onclick="go('s-login')">
+        <strong>Ayi Operador Tramitadores</strong>
+        <span>Analista Crónicos E Internados</span>
+      </div>
+    </div>
+  </div>
+  <div class="layout">
+    <nav class="sidebar" id="sb-home">
+      <div class="sb-item active" onclick="go('s-home')"><span class="icon">🏠</span><span class="label">Inicio</span></div>
+      <div class="sb-item" onclick="go('s-siniestros')"><span class="icon">⊞</span><span class="label">Consulta Siniestros</span></div>
+      <div class="sb-item"><span class="icon">⚠️</span><span class="label">Patologías Trazadoras</span></div>
+      <div class="sb-item"><span class="icon">📋</span><span class="label">Solicitudes Genéricas</span></div>
+      <div class="sb-item"><span class="icon">🩺</span><span class="label">Indicaciones Auditoría Méd.</span></div>
+      <div class="sb-item"><span class="icon">📅</span><span class="label">Turnos</span></div>
+      <div class="sb-item"><span class="icon">🦴</span><span class="label">Ortopedia</span></div>
+      <div class="sb-item"><span class="icon">📌</span><span class="label">Requerimientos Pendientes</span></div>
+      <div class="sb-item"><span class="icon">💰</span><span class="label">Adelantos y Reintegros</span></div>
+      <div class="sb-item"><span class="icon">💊</span><span class="label">Insumos y Medicación</span></div>
+      <div class="sb-item"><span class="icon">👤</span><span class="label">Administrador asignaciones</span></div>
+    </nav>
+    <main class="main">
+      <div class="row" style="margin-bottom:14px">
+        <div class="page-title" style="margin:0">Tablero de siniestros activos</div>
+        <button class="btn btn-sm ml-auto">📊 Descargar Excel</button>
+      </div>
+      <div class="cards-grid">
+        <div class="card" onclick="go('s-siniestros')"><div class="card-icon ic-blue">📄</div><div class="card-num">2</div><div class="card-label">Mis denuncias</div></div>
+        <div class="card"><div class="card-icon ic-purple">🏥</div><div class="card-num">0</div><div class="card-label">Internados</div></div>
+        <div class="card"><div class="card-icon ic-yellow">⏰</div><div class="card-num">0</div><div class="card-label">Crónicos</div></div>
+        <div class="card"><div class="card-icon ic-gray">📋</div><div class="card-num">0</div><div class="card-label">Res. 180</div></div>
+        <div class="card"><div class="card-icon ic-teal">📈</div><div class="card-num">1</div><div class="card-label">Sin evolución</div></div>
+        <div class="card"><div class="card-icon ic-red">📅</div><div class="card-num">2</div><div class="card-label">Fecha de contacto vencida</div></div>
+        <div class="card"><div class="card-icon ic-red">📆</div><div class="card-num">2</div><div class="card-label">Fecha probable fin ILT vencida</div></div>
+        <div class="card"><div class="card-icon ic-gray">🚫</div><div class="card-num">0</div><div class="card-label">Suspendido</div></div>
+        <div class="card"><div class="card-icon ic-orange">⚠️</div><div class="card-num">0</div><div class="card-label">Patologías trazadoras</div></div>
+        <div class="card"><div class="card-icon ic-teal">🔬</div><div class="card-num">0</div><div class="card-label">Res. 07/2026 Cx</div></div>
+      </div>
+      <div class="cards-grid" style="margin-bottom:20px">
+        <div class="card"><div class="card-icon ic-green">✅</div><div class="card-num">0</div><div class="card-label">Res. 07/2026</div></div>
+        <div class="card"><div class="card-icon ic-blue">🔄</div><div class="card-num">0</div><div class="card-label">Sin migrar</div></div>
+        <div class="card"><div class="card-icon ic-red">❗</div><div class="card-num">0</div><div class="card-label">Siniestros sin integrar</div></div>
+        <div class="card"><div class="card-icon ic-yellow">💰</div><div class="card-num">0</div><div class="card-label">Presupuesto aprobado</div></div>
+        <div class="card"><div class="card-icon ic-teal">📅</div><div class="card-num">0</div><div class="card-label">Fecha de control</div></div>
+        <div class="card alert"><div class="card-icon ic-red">📜</div><div class="card-num">0</div><div class="card-label">Certificado de defunción pendiente</div></div>
+        <div class="card"><div class="card-icon ic-orange">🚶</div><div class="card-num">0</div><div class="card-label">Abandono de tratamiento</div></div>
+      </div>
+      <div class="home-bottom">
+        <div class="section-box">
+          <div class="section-title">Indicaciones de auditoría médica</div>
+          <div class="empty-msg">No se encontraron registros disponibles en este momento</div>
+        </div>
+        <div class="section-box">
+          <div class="section-title">Requerimientos pendientes</div>
+          <div class="req-item"><strong>Denuncia: M464553</strong><span>Accidentado: magali belen soraire<br>Vencimiento: 2026-08-10<br>Expediente: QA-SE263-ACTIVO-VIEJO</span></div>
+          <div class="req-item"><strong>Denuncia: CH464413</strong><span>Accidentado: MARIANELA DEL VALLE Elizondo<br>Vencimiento: 2026-08-18<br>Expediente: 123456</span></div>
+        </div>
+        <div class="section-box">
+          <div class="section-title">Turnos</div>
+          <div class="turno-row"><div class="turno-left"><div class="turno-icon ic-blue">📅</div><div><div class="turno-num">3</div><div class="turno-label">Pendientes de programar</div></div></div></div>
+          <div class="turno-row"><div class="turno-left"><div class="turno-icon ic-teal">📝</div><div><div class="turno-num">8</div><div class="turno-label">Pendientes de procesar</div></div></div></div>
+          <div class="turno-row"><div class="turno-left"><div class="turno-icon ic-green">🤝</div><div><div class="turno-num">0</div><div class="turno-label">Prestaciones Solicitadas</div></div></div></div>
+          <div class="turno-row"><div class="turno-left"><div class="turno-icon ic-blue">🔄</div><div><div class="turno-num">1</div><div class="turno-label">Autorización Doble Traslado</div></div></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ======== SCREEN 3: CONSULTA SINIESTROS ======== -->
+<div id="s-siniestros" class="screen">
+  <div class="hdr">
+    <div class="hdr-left">
+      <button class="hdr-menu" onclick="toggleSidebar('sb-sin')">☰</button>
+      <div class="logo"><span style="color:#fff">Colonia</span><br><span>Suiza</span>*</div>
+      <div class="hdr-title">Consulta Siniestros</div>
+    </div>
+    <div class="hdr-right">
+      <button class="hdr-icon">🔍</button>
+      <button class="hdr-icon">🔔<span class="badge">6</span></button>
+      <button class="hdr-icon">💬</button>
+      <div class="hdr-user"><strong>Ayi Operador Tramitadores</strong><span>Analista Crónicos E Internados</span></div>
+    </div>
+  </div>
+  <div class="layout">
+    <nav class="sidebar" id="sb-sin">
+      <div class="sb-item" onclick="go('s-home')"><span class="icon">🏠</span><span class="label">Inicio</span></div>
+      <div class="sb-item active"><span class="icon">⊞</span><span class="label">Consulta Siniestros</span></div>
+      <div class="sb-item"><span class="icon">⚠️</span><span class="label">Patologías Trazadoras</span></div>
+      <div class="sb-item"><span class="icon">📋</span><span class="label">Solicitudes Genéricas</span></div>
+      <div class="sb-item"><span class="icon">🩺</span><span class="label">Indicaciones Auditoría Méd.</span></div>
+      <div class="sb-item"><span class="icon">📅</span><span class="label">Turnos</span></div>
+      <div class="sb-item"><span class="icon">🦴</span><span class="label">Ortopedia</span></div>
+      <div class="sb-item"><span class="icon">📌</span><span class="label">Requerimientos Pendientes</span></div>
+      <div class="sb-item"><span class="icon">💰</span><span class="label">Adelantos y Reintegros</span></div>
+      <div class="sb-item"><span class="icon">💊</span><span class="label">Insumos y Medicación</span></div>
+      <div class="sb-item"><span class="icon">👤</span><span class="label">Administrador asignaciones</span></div>
+    </nav>
+    <main class="main">
+      <div class="filters">
+        <div class="filter-row r5">
+          <div class="fl">
+            <label>DNI</label>
+            <div style="display:grid;grid-template-columns:44px 1fr;gap:4px">
+              <select style="padding:6px 4px"><option>DNI</option></select>
+              <input placeholder="Ingresar sin puntos"/>
+            </div>
+          </div>
+          <div class="fl"><label>CUIL</label><input placeholder="Ingresar 11 dígitos"/></div>
+          <div class="fl"><label>Nro. Denuncia</label><input placeholder="Ingresar nro."/></div>
+          <div class="fl"><label>Tipo</label><select><option>Todos</option><option>Accidente de Trabajo</option><option>Enfermedad Profesional</option></select></div>
+          <div class="fl"><label>Empleador</label><input placeholder="Mínimo 3 caracteres"/></div>
+        </div>
+        <div class="filter-row r1">
+          <div class="fl"><label>Nombre y Apellido</label><input placeholder="Mínimo 3 caracteres" style="max-width:300px"/></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="filter-adv"><button>⚙ Ver filtros avanzados</button></div>
+          <div class="filter-actions">
+            <button class="btn">Limpiar filtros</button>
+            <button class="btn btn-primary">Buscar</button>
+          </div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-top">
+          <div class="tabs" style="border:none;gap:0;margin:0">
+            <div class="tab active">Mis denuncias</div>
+            <div class="tab">Denuncias de otros</div>
+          </div>
+          <button class="btn btn-sm">📊 Descargar Excel</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>DENUNCIA</th><th>ACCIDENTADO</th><th>DOCUMENTO</th><th>EMPLEADOR</th>
+            <th>ANALISTA</th><th>OCURRENCIA ↓</th><th>PROB. FIN</th><th>ALTA</th>
+            <th>PROX. CONTACTO</th><th>SEVERIDAD</th><th>DÍAS ILT</th><th>ACCIONES</th>
+          </tr></thead>
+          <tbody>
+            <tr class="data-row" onclick="go('s-detalle')">
+              <td><span class="badge-dot dot-green"></span><span style="color:var(--teal);font-weight:600;cursor:pointer">999031</span></td>
+              <td>AUT SECUNDARIO QA SENTINEL</td><td>99903101</td>
+              <td style="font-size:12px">EMPLEADOR NO GERENCIADO [IAPSER] [111111111]</td>
+              <td>AyiOperador Tramitador QA</td>
+              <td>10/08/2026<br><span style="font-size:11px;color:var(--muted)">10:00</span></td>
+              <td>21/08/2026</td><td>11/08/2026</td><td>11/08/2026</td>
+              <td><span class="badge badge-leve">Leve</span></td><td style="color:var(--teal);font-weight:600">14</td>
+              <td><button class="btn btn-icon btn-sm">👁</button></td>
+            </tr>
+            <tr class="data-row" onclick="go('s-detalle')">
+              <td><span class="badge-dot dot-green"></span><span style="color:var(--teal);font-weight:600;cursor:pointer">999033</span></td>
+              <td>AUT PROTOCOLO INCOMPLETO QA SENTINEL</td><td>99903301</td>
+              <td style="font-size:12px">EMPLEADOR NO GERENCIADO [IAPSER] [111111111]</td>
+              <td>AyiOperador Tramitador QA</td>
+              <td>10/08/2026<br><span style="font-size:11px;color:var(--muted)">10:00</span></td>
+              <td>21/08/2026</td><td>11/08/2026</td><td>11/08/2026</td>
+              <td><span class="badge badge-leve">Leve</span></td><td style="color:var(--teal);font-weight:600">14</td>
+              <td><button class="btn btn-icon btn-sm">👁</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="legend">
+          <span><span class="badge-dot dot-green"></span>Activos</span>
+          <span><span class="badge-dot dot-teal"></span>Activos sin bajas</span>
+          <span><span class="badge-dot dot-red"></span>Inactivos</span>
+          <span><span class="badge-dot dot-gray"></span>Rechazados</span>
+          <span class="ml-auto">
+            <select class="pag" style="width:auto;margin-right:6px">10</select>
+            1–2 de 2
+            <button class="btn btn-sm" style="padding:2px 6px">◀◀</button>
+            <button class="btn btn-sm" style="padding:2px 6px">◀</button>
+            <button class="btn btn-sm" style="padding:2px 6px">▶</button>
+            <button class="btn btn-sm" style="padding:2px 6px">▶▶</button>
+          </span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ======== SCREEN 4: DETALLE SINIESTRO ======== -->
+<div id="s-detalle" class="screen">
+  <div class="hdr">
+    <div class="hdr-left">
+      <button class="hdr-menu">☰</button>
+      <div class="logo"><span style="color:#fff">Colonia</span><br><span>Suiza</span>*</div>
+      <div class="hdr-title">
+        <div class="breadcrumb"><a onclick="go('s-home')">Inicio</a><span class="bc-sep">›</span><a onclick="go('s-siniestros')">Consultas</a><span class="bc-sep">›</span>Denuncia 999031</div>
+        <div style="color:var(--white);font-weight:600;font-size:14px;margin-top:1px">Denuncia 999031</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <button class="hdr-icon">🔍</button>
+      <button class="hdr-icon">🔔<span class="badge">6</span></button>
+      <button class="hdr-icon">💬</button>
+      <div class="hdr-user"><strong>Ayi Operador Tramitadores</strong><span>Analista Crónicos E Internados</span></div>
+    </div>
+  </div>
+  <div class="layout" style="overflow:hidden">
+    <div class="det-layout" style="flex:1;overflow:hidden">
+      <!-- Left Nav -->
+      <nav class="det-nav">
+        <div class="det-nav-item num">999031</div>
+        <div class="det-nav-sep"></div>
+        <div class="det-nav-item">🔖 General</div>
+        <div class="det-nav-item">🏥 Primera Asistencia y Derivaciones</div>
+        <div class="det-nav-item">📈 Seguimiento</div>
+        <div class="det-nav-item">📅 Turnos</div>
+        <div class="det-nav-item">🩺 Auditoría Médica</div>
+        <div class="det-nav-item">📋 Solicitudes Genéricas</div>
+        <div class="det-nav-item">🦴 Ortopedia</div>
+        <div class="det-nav-item">💰 Adelantos y Reintegros</div>
+        <div class="det-nav-item">🖼 Imágenes</div>
+        <div class="det-nav-item">📌 Requerimientos</div>
+        <div class="det-nav-item">🏨 Hotelería</div>
+        <div class="det-nav-item">🔪 Cirugías</div>
+        <div class="det-nav-item active" onclick="go('s-insumos')">💊 Insumos y Medicación</div>
+        <div class="det-nav-item">📆 Agenda de especialidades médicas</div>
+        <div class="det-nav-item">🔒 Cierre de Siniestro</div>
+        <div class="det-nav-sep"></div>
+        <div class="det-nav-close" onclick="go('s-siniestros')">☰ Cerrar</div>
+      </nav>
+      <!-- Main -->
+      <div class="det-main">
+        <div class="det-card">
+          <div class="det-card-title">
+            Datos de la denuncia
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm">📄 Resumen</button>
+              <button class="btn btn-sm">⬇ Descargar</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:12px;margin-bottom:10px">
+            <div><label style="color:var(--muted)">Nro. Provisorio:</label> <strong>999031</strong></div>
+            <div><label style="color:var(--muted)">Nro. Asignado:</label> <strong>—</strong></div>
+          </div>
+          <div class="det-grid">
+            <div class="item"><label>Cliente</label><strong>INST. AUTARQ. E.R</strong></div>
+            <div class="item"><label>Tipo Siniestro</label><strong>Accidente de Trabajo</strong></div>
+            <div class="item"></div>
+            <div class="item"><label>Empleador</label><strong>EMPLEADOR NO GERENCIADO [IAPSER] [11111111111]</strong></div>
+            <div class="item"><label>Accidentado</label><strong>AUT SECUNDARIO QA SENTINEL</strong></div>
+            <div class="item"><label>Ocurrencia</label><strong>10/08/2026 - 10:00</strong></div>
+          </div>
+          <hr class="sep">
+          <div style="font-size:12px"><label style="color:var(--muted)">¿Qué sucedió? Relato del siniestro</label><div style="margin-top:4px">Caso sintético QA Sentinel para bloque AUT (GRV-2239).</div></div>
+        </div>
+        <div class="det-card">
+          <div class="det-card-title">Datos del empleado <button class="btn btn-sm">✏ Editar</button></div>
+          <div style="font-weight:600;font-size:12px;margin-bottom:8px">Datos personales</div>
+          <div class="det-grid">
+            <div class="item"><label>DNI</label><strong style="color:var(--teal)">99903101</strong></div>
+            <div class="item"><label>Nombre</label><strong>AUT SECUNDARIO QA SENTINEL</strong></div>
+            <div class="item"><label>Edad</label><strong>36</strong></div>
+            <div class="item"><label>Sexo</label><strong>Masculino</strong></div>
+            <div class="item"><label>CUIL</label><strong>—</strong></div>
+            <div class="item"><label>Fecha nacimiento</label><strong>01/01/1990</strong></div>
+          </div>
+        </div>
+        <div class="det-action-bar">
+          <button class="btn">Cancelar</button>
+          <button class="btn" style="color:var(--muted)" disabled>Grabar y salir</button>
+          <button class="btn btn-primary">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 5: INSUMOS Y MEDICACIÓN ======== -->
+<div id="s-insumos" class="screen">
+  <div class="hdr">
+    <div class="hdr-left">
+      <button class="hdr-menu">☰</button>
+      <div class="logo"><span style="color:#fff">Colonia</span><br><span>Suiza</span>*</div>
+      <div class="hdr-title">
+        <div class="breadcrumb"><a onclick="go('s-home')">Inicio</a><span class="bc-sep">›</span><a onclick="go('s-siniestros')">Consultas</a><span class="bc-sep">›</span>Denuncia 999031</div>
+        <div style="color:var(--white);font-weight:600;font-size:14px;margin-top:1px">Insumos y Medicación</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <button class="hdr-icon">🔍</button>
+      <button class="hdr-icon">🔔<span class="badge">6</span></button>
+      <button class="hdr-icon">💬</button>
+      <div class="hdr-user"><strong>Ayi Operador Tramitadores</strong><span>Analista Crónicos E Internados</span></div>
+    </div>
+  </div>
+  <div class="layout" style="overflow:hidden">
+    <div class="det-layout" style="flex:1;overflow:hidden">
+      <nav class="det-nav">
+        <div class="det-nav-item num">999031</div>
+        <div class="det-nav-sep"></div>
+        <div class="det-nav-item">🔖 General</div>
+        <div class="det-nav-item">🏥 Primera Asistencia y Derivaciones</div>
+        <div class="det-nav-item">📈 Seguimiento</div>
+        <div class="det-nav-item">📅 Turnos</div>
+        <div class="det-nav-item">🩺 Auditoría Médica</div>
+        <div class="det-nav-item">📋 Solicitudes Genéricas</div>
+        <div class="det-nav-item">🦴 Ortopedia</div>
+        <div class="det-nav-item">💰 Adelantos y Reintegros</div>
+        <div class="det-nav-item">🖼 Imágenes</div>
+        <div class="det-nav-item">📌 Requerimientos</div>
+        <div class="det-nav-item">🏨 Hotelería</div>
+        <div class="det-nav-item">🔪 Cirugías</div>
+        <div class="det-nav-item active">💊 Insumos y Medicación</div>
+        <div class="det-nav-item">📆 Agenda especialidades médicas</div>
+        <div class="det-nav-item">🔒 Cierre de Siniestro</div>
+        <div class="det-nav-sep"></div>
+        <div class="det-nav-close" onclick="go('s-siniestros')">☰ Cerrar</div>
+      </nav>
+      <div class="det-main">
+        <!-- Patient bar -->
+        <div class="pat-bar">
+          <div>
+            <div class="field"><label>Accidentado:</label> <strong>AUT SECUNDARIO QA SENTINEL</strong></div>
+            <div class="field"><label>DNI:</label> <strong>99903101</strong></div>
+            <div class="field"><label>Celular/Teléfono:</label> <strong>/</strong></div>
+            <div class="field"><label>Dirección:</label> <strong>Calle Test 100, POSADAS - MISIONES - CP:</strong></div>
+            <div class="field"><label>Auditor:</label> <strong>-</strong></div>
+          </div>
+          <div>
+            <div class="field"><label>Denuncia:</label> <strong>999031</strong></div>
+            <div class="field"><label>Fecha de Carga: ⏱</label> <strong>11/08/2026 13:17</strong></div>
+            <div class="field"><label>Días Gestión:</label> <strong>14</strong></div>
+            <div class="field"><label>Días ILT:</label> <strong>14</strong></div>
+            <div class="field"><label>Gestor:</label> <strong>AyiOperador Tramitador QA</strong></div>
+          </div>
+          <div>
+            <div class="field"><label>Cliente:</label> <strong>INST. AUTARQ. E.R</strong></div>
+            <div class="field"><label>Empleador:</label> <strong>EMPLEADOR NO GERENCIADO [IAPSER] [11111111111]</strong></div>
+            <div class="sgc-btn"><button>✉ Enviar siniestro a SGC</button></div>
+          </div>
+        </div>
+
+        <!-- NUEVO REQUERIMIENTO: Tab unificada -->
+        <div class="info-unified">
+          ℹ️ <span><strong>Nuevo:</strong> Los pedidos de insumos y medicación se solicitan desde un único formulario. El indicador <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> identifica cada ítem.</span>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <!-- Solo una tab unificada -->
+          <div class="ins-tabs">
+            <div class="ins-tab active">Insumos y Medicación</div>
+          </div>
+          <button class="btn btn-primary" onclick="openDrawer()">Nuevo Pedido</button>
+        </div>
+
+        <div class="tbl-wrap">
+          <table id="insumos-table">
+            <thead><tr>
+              <th style="width:30px"></th>
+              <th>#PEDIDO</th>
+              <th>TIPO</th>
+              <th>FECHA SOLICITUD</th>
+              <th>FECHA ENTREGA</th>
+              <th>FECHA RENOVACIÓN</th>
+              <th>SOLICITANTE</th>
+              <th>CENTRO MÉDICO</th>
+              <th>AUDITOR</th>
+              <th>ÁREA DE GESTIÓN</th>
+              <th>ESTADO</th>
+              <th>ACCIONES</th>
+            </tr></thead>
+            <tbody id="insumos-tbody">
+              <!-- Pedido existente #41 -->
+              <tr class="data-row">
+                <td><button class="chev-btn" onclick="toggleExp('exp41',this)">▶</button></td>
+                <td style="font-weight:600">41</td>
+                <td><span class="badge badge-I">I</span></td>
+                <td>24/08/2026</td>
+                <td>—</td>
+                <td><span class="orange-date">31/08/2026</span></td>
+                <td>AyiOperador Tramitador QA</td>
+                <td>CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</td>
+                <td>Alan Poleri</td>
+                <td>Compras</td>
+                <td><span class="badge badge-apr">Aprobado</span></td>
+                <td>
+                  <div class="dropdown">
+                    <button class="dots-btn" onclick="toggleDD('dd41')">⋮</button>
+                    <div class="dd-menu" id="dd41">
+                      <div class="dd-item">👁 Ver orden médica</div>
+                      <div class="dd-item">📋 Ver presupuestos</div>
+                      <div class="dd-item">🧾 Ver remitos</div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              <tr class="expand-none" id="exp41">
+                <td colspan="12">
+                  <div class="expand-inner">
+                    <table class="expand-sub-table">
+                      <thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>ESTADO</th></tr></thead>
+                      <tbody>
+                        <tr><td><span class="badge badge-I">I</span></td><td>21</td><td>DICLOFENAC</td><td><span class="badge badge-apr">Aprobado</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pag">
+            <select style="width:auto;padding:3px 6px">10</select>
+            <span id="pag-count">1–1 de 1</span>
+            <button class="btn btn-sm" style="padding:2px 6px">◀◀</button>
+            <button class="btn btn-sm" style="padding:2px 6px">◀</button>
+            <button class="btn btn-sm" style="padding:2px 6px">▶</button>
+            <button class="btn btn-sm" style="padding:2px 6px">▶▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== DRAWER: NUEVO PEDIDO ======== -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-hdr">
+    <div class="drawer-title">Nuevo pedido de insumos y medicación</div>
+    <button onclick="closeDrawer()" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--muted);line-height:1">×</button>
+  </div>
+  <div class="drawer-body">
+    <div class="dr-ts" id="dr-ts">Fecha de carga: 25/8/2026 - 10:12:30</div>
+
+    <!-- Items table -->
+    <table class="items-tbl">
+      <thead><tr>
+        <th>TIPO</th>
+        <th>INSUMO / MEDICACIÓN</th>
+        <th style="width:80px;text-align:center">CANTIDAD</th>
+        <th style="width:30px"></th>
+      </tr></thead>
+      <tbody id="dr-items">
+        <tr id="dr-empty"><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;font-size:12px;font-style:italic">Agregá ítems usando el formulario de abajo</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Add row -->
+    <div class="add-row">
+      <div>
+        <label>Tipo</label>
+        <select id="dr-tipo">
+          <option value="I">I — Insumo</option>
+          <option value="M">M — Medicación</option>
+        </select>
+      </div>
+      <div>
+        <label>Insumo / Medicación</label>
+        <input id="dr-item-name" placeholder="Ingresar al menos 3 caracteres"/>
+      </div>
+      <div>
+        <label>Cantidad</label>
+        <input id="dr-item-qty" type="number" value="1" min="1"/>
+      </div>
+      <button class="btn-plus-circle" title="Agregar al pedido" onclick="addItemToOrder()" style="margin-top:16px">+</button>
+      <button class="btn-del" title="Limpiar" onclick="clearAddRow()" style="margin-top:16px">🗑</button>
+    </div>
+
+    <hr class="sep">
+
+    <div class="form-2col">
+      <div class="form-group">
+        <label>Fecha de renovación <span class="req">*</span></label>
+        <div style="position:relative">
+          <input id="dr-fecha" placeholder="DD/MM/YYYY" onclick="toggleCal()" readonly/>
+          <div class="cal" id="cal">
+            <div class="cal-hdr">
+              <button>‹</button>
+              <span>agosto 2026 ▾</span>
+              <button>›</button>
+            </div>
+            <div class="cal-days">
+              <div class="cal-day-name">L</div><div class="cal-day-name">M</div><div class="cal-day-name">M</div><div class="cal-day-name">J</div><div class="cal-day-name">V</div><div class="cal-day-name">S</div><div class="cal-day-name">D</div>
+              <div class="cal-day other">28</div><div class="cal-day other">29</div><div class="cal-day other">30</div><div class="cal-day other">31</div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div>
+              <div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div>
+              <div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div>
+              <div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div>
+              <div class="cal-day today" onclick="selectDate('25/08/2026')">25</div><div class="cal-day" onclick="selectDate('26/08/2026')">26</div><div class="cal-day" onclick="selectDate('27/08/2026')">27</div><div class="cal-day" onclick="selectDate('28/08/2026')">28</div><div class="cal-day" onclick="selectDate('29/08/2026')">29</div><div class="cal-day" onclick="selectDate('30/08/2026')">30</div><div class="cal-day" onclick="selectDate('31/08/2026')">31</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Centro médico <span class="req">*</span></label>
+        <input id="dr-centro" placeholder="Ingresar al menos 3 caracteres"/>
+      </div>
+    </div>
+    <div class="form-2col">
+      <div class="form-group">
+        <label>Costo <span class="req">*</span></label>
+        <select id="dr-costo" onchange="updateCostoHint()">
+          <option value="">Seleccionar</option>
+          <option value="bajo">Costo bajo → Ortopedia (Dalbelis)</option>
+          <option value="alto">Costo alto → Sector Compras</option>
+        </select>
+        <div id="costo-hint" style="font-size:11px;color:var(--muted);margin-top:3px;display:none"></div>
+      </div>
+      <div class="form-group">
+        <label>Observaciones</label>
+        <input id="dr-obs" placeholder="Escribe lo que desees"/>
+      </div>
+    </div>
+
+    <div class="upload-zone">
+      <div class="upload-icon">⬆</div>
+      <div class="upload-hint">Subir o arrastrar archivo aquí.</div>
+      <button class="btn btn-sm">Seleccionar Orden Médica</button>
+    </div>
+  </div>
+  <div class="drawer-ftr">
+    <button class="btn" onclick="closeDrawer()">Cancelar</button>
+    <button class="btn btn-primary" id="btn-aceptar" onclick="submitPedido()" disabled>Aceptar</button>
+  </div>
+</div>
+
+<!-- ======== DIALOG: CONFIRMAR NUEVO INSUMO ======== -->
+<div class="dialog-overlay" id="dialog-new-item">
+  <div class="dialog" onclick="event.stopPropagation()">
+    <div class="dialog-title">Estás por crear un nuevo insumo o medicación</div>
+    <div class="dialog-sep"></div>
+    <div class="dialog-body">Antes de continuar, verifica que el nuevo insumo o medicación no exista para evitar duplicados.<br><br>¿Deseas continuar?</div>
+    <div class="dialog-ftr">
+      <button class="btn" onclick="cancelNewItem()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmNewItem()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== TOAST ======== -->
+<div class="toast" id="toast">✅ El insumo se ha creado correctamente <button class="toast-close" onclick="hideToast()">✕</button></div>
+
+<script>
+// ===== NAVIGATION =====
+function go(screenId){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===== SIDEBAR =====
+function toggleSidebar(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ===== EXPAND ROWS =====
+function toggleExp(id,btn){
+  const row=document.getElementById(id);
+  row.classList.toggle('show');
+  btn.classList.toggle('open');
+}
+
+// ===== DROPDOWNS =====
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.dropdown')) document.querySelectorAll('.dd-menu.open').forEach(m=>m.classList.remove('open'));
+  if(!e.target.closest('[onclick*="toggleCal"]')&&!e.target.closest('.cal')) document.getElementById('cal').classList.remove('open');
+});
+function toggleDD(id){
+  const m=document.getElementById(id);
+  document.querySelectorAll('.dd-menu.open').forEach(x=>{if(x.id!==id)x.classList.remove('open')});
+  m.classList.toggle('open');
+}
+
+// ===== CALENDAR =====
+function toggleCal(){document.getElementById('cal').classList.toggle('open')}
+function selectDate(d){
+  document.getElementById('dr-fecha').value=d;
+  document.getElementById('cal').classList.remove('open');
+  checkAceptar();
+}
+
+// ===== COSTO HINT =====
+function updateCostoHint(){
+  const v=document.getElementById('dr-costo').value;
+  const h=document.getElementById('costo-hint');
+  if(v==='bajo'){h.style.display='block';h.style.color='#0f6e56';h.textContent='→ Será gestionado por Ortopedia (Dalbelis)'}
+  else if(v==='alto'){h.style.display='block';h.style.color='#1e40af';h.textContent='→ Será gestionado por Sector Compras'}
+  else{h.style.display='none'}
+  checkAceptar();
+}
+
+// ===== CHECK ACEPTAR =====
+function checkAceptar(){
+  const hasItems=document.getElementById('dr-items').querySelectorAll('tr.item-row').length>0;
+  const hasFecha=document.getElementById('dr-fecha').value;
+  const hasCentro=document.getElementById('dr-centro').value.trim();
+  const hasCosto=document.getElementById('dr-costo').value;
+  document.getElementById('btn-aceptar').disabled=!(hasItems&&hasFecha&&hasCentro&&hasCosto);
+}
+document.getElementById('dr-centro').addEventListener('input',checkAceptar);
+
+// ===== DRAWER =====
+function openDrawer(){
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-overlay').classList.add('open');
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('open');
+}
+
+// ===== ADD ITEM =====
+let pendingNewItem=null;
+let itemCount=0;
+function addItemToOrder(){
+  const name=document.getElementById('dr-item-name').value.trim();
+  const qty=document.getElementById('dr-item-qty').value||1;
+  const tipo=document.getElementById('dr-tipo').value;
+  if(!name)return;
+  // simulate "not in DB" for items with "nuevo" in name
+  if(name.toLowerCase().includes('nuevo')||name.toLowerCase().includes('gasa')){
+    pendingNewItem={name,qty,tipo};
+    document.getElementById('dialog-new-item').classList.add('open');
+    return;
+  }
+  insertItem(name,qty,tipo);
+}
+function insertItem(name,qty,tipo){
+  itemCount++;
+  const tbody=document.getElementById('dr-items');
+  const empty=document.getElementById('dr-empty');
+  if(empty) empty.remove();
+  const colorClass=tipo==='I'?'dr-tipo-I':'dr-tipo-M';
+  const row=document.createElement('tr');
+  row.className='item-row';
+  row.innerHTML=`
+    <td><span class="dr-tipo-badge ${colorClass}">${tipo}</span></td>
+    <td>${name.toUpperCase()}</td>
+    <td style="text-align:center">${qty}</td>
+    <td><button class="btn-del" onclick="this.closest('tr').remove();checkAceptar()">🗑</button></td>`;
+  tbody.appendChild(row);
+  document.getElementById('dr-item-name').value='';
+  document.getElementById('dr-item-qty').value=1;
+  checkAceptar();
+}
+function clearAddRow(){
+  document.getElementById('dr-item-name').value='';
+  document.getElementById('dr-item-qty').value=1;
+}
+function cancelNewItem(){
+  pendingNewItem=null;
+  document.getElementById('dialog-new-item').classList.remove('open');
+}
+function confirmNewItem(){
+  document.getElementById('dialog-new-item').classList.remove('open');
+  if(pendingNewItem){
+    insertItem(pendingNewItem.name,pendingNewItem.qty,pendingNewItem.tipo);
+    pendingNewItem=null;
+    showToast();
+  }
+}
+
+// ===== TOAST =====
+function showToast(){
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function hideToast(){document.getElementById('toast').classList.remove('show')}
+
+// ===== SUBMIT PEDIDO =====
+let nextPedido=42;
+function submitPedido(){
+  const items=document.getElementById('dr-items').querySelectorAll('tr.item-row');
+  const fecha=document.getElementById('dr-fecha').value;
+  const centro=document.getElementById('dr-centro').value;
+  const costo=document.getElementById('dr-costo').value;
+  const area=costo==='alto'?'Compras':'Ortopedia';
+  // Build items array
+  const itemsData=[];
+  items.forEach(r=>{
+    const tipo=r.querySelector('.dr-tipo-badge').textContent.trim();
+    const name=r.cells[1].textContent;
+    const qty=r.cells[2].textContent;
+    itemsData.push({tipo,name,qty});
+  });
+  // Determine main tipo badge
+  const tipoSet=new Set(itemsData.map(i=>i.tipo));
+  let tipoBadge='';
+  tipoSet.forEach(t=>tipoBadge+=`<span class="badge badge-${t}" style="margin-right:2px">${t}</span>`);
+  const pedNum=nextPedido++;
+  // Insert new row
+  const tbody=document.getElementById('insumos-tbody');
+  const expId=`exp${pedNum}`;
+  // Main row
+  const mainRow=document.createElement('tr');
+  mainRow.className='data-row';
+  mainRow.innerHTML=`
+    <td><button class="chev-btn" onclick="toggleExp('${expId}',this)">▶</button></td>
+    <td style="font-weight:600">${pedNum}</td>
+    <td>${tipoBadge}</td>
+    <td>${new Date().toLocaleDateString('es-AR')}</td>
+    <td>—</td>
+    <td>${fecha}</td>
+    <td>AyiOperador Tramitador QA</td>
+    <td>${centro.toUpperCase()||'—'}</td>
+    <td>—</td>
+    <td>${area}</td>
+    <td><span class="badge badge-sol">Solicitado</span></td>
+    <td><div class="dropdown"><button class="dots-btn" onclick="toggleDD('dd${pedNum}')">⋮</button><div class="dd-menu" id="dd${pedNum}"><div class="dd-item">👁 Ver orden médica</div><div class="dd-item">📋 Ver presupuestos</div><div class="dd-item">🧾 Ver remitos</div></div></div></td>`;
+  tbody.insertBefore(mainRow,tbody.firstChild);
+  // Expand row
+  let itemsHtml='';
+  itemsData.forEach(i=>{itemsHtml+=`<tr><td><span class="badge badge-${i.tipo}">${i.tipo}</span></td><td>${i.qty}</td><td>${i.name}</td><td><span class="badge badge-sol">Solicitado</span></td></tr>`});
+  const expRow=document.createElement('tr');
+  expRow.className='expand-none';
+  expRow.id=expId;
+  expRow.innerHTML=`<td colspan="12"><div class="expand-inner"><table class="expand-sub-table"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>ESTADO</th></tr></thead><tbody>${itemsHtml}</tbody></table></div></td>`;
+  mainRow.insertAdjacentElement('afterend',expRow);
+  // Update pagination count
+  const total=tbody.querySelectorAll('tr.data-row').length;
+  document.getElementById('pag-count').textContent=`1–${total} de ${total}`;
+  // Reset drawer
+  document.getElementById('dr-items').innerHTML='<tr id="dr-empty"><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;font-size:12px;font-style:italic">Agregá ítems usando el formulario de abajo</td></tr>';
+  document.getElementById('dr-fecha').value='';
+  document.getElementById('dr-centro').value='';
+  document.getElementById('dr-costo').value='';
+  document.getElementById('dr-obs').value='';
+  document.getElementById('costo-hint').style.display='none';
+  document.getElementById('btn-aceptar').disabled=true;
+  closeDrawer();
+  // Auto-expand new row
+  setTimeout(()=>{mainRow.querySelector('.chev-btn').click()},200);
+}
+</script>
+</body>
+</html>
