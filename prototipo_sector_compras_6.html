@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Insumos y Medicación — Compras</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--dark:#161b2e;--teal:#00B8A9;--teal-l:#e0f7f5;--teal-d:#009e91;--red:#e53935;--red-l:#fee2e2;--green:#16a34a;--green-l:#dcfce7;--orange:#f59e0b;--blue:#1d4ed8;--blue-l:#dbeafe;--bg:#f5f6fa;--white:#fff;--border:#e2e8f0;--text:#1a1a2e;--muted:#6b7280;--r:6px}
+body{background:var(--bg);color:var(--text);font-size:13px}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+.hdr{background:var(--dark);height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;flex-shrink:0;position:sticky;top:0;z-index:60}
+.hdr-l{display:flex;align-items:center;gap:10px}
+.hdr-menu{background:none;border:none;color:#8892b0;cursor:pointer;font-size:18px;padding:4px;line-height:1}
+.logo{font-size:12px;font-weight:700;line-height:1.2;color:#fff}
+.logo em{color:var(--teal);font-style:normal}
+.hdr-div{width:1px;height:24px;background:#2d3561;margin:0 6px}
+.hdr-title{color:#a0aec0;font-size:13px}
+.hdr-r{display:flex;align-items:center;gap:12px}
+.hdr-srch{width:30px;height:30px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px}
+.hdr-ic{background:none;border:none;cursor:pointer;color:#8892b0;font-size:16px;padding:3px;line-height:1}
+.hdr-user{text-align:right}
+.hdr-user strong{display:block;color:#e2e8f0;font-size:11px;font-weight:600}
+.hdr-user span{color:var(--teal);font-size:10px}
+.avatar{width:28px;height:28px;border-radius:50%;background:#3a4060;display:flex;align-items:center;justify-content:center;color:#e2e8f0;font-size:11px;font-weight:700}
+.layout{display:flex;flex:1;overflow:hidden}
+.sb{background:var(--dark);width:46px;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;flex-shrink:0;overflow:hidden;transition:width .2s}
+.sb.open{width:200px;align-items:flex-start}
+.sbi{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;color:#64748b;width:100%;white-space:nowrap;transition:all .15s}
+.sbi:hover,.sbi.act{color:var(--teal);background:rgba(0,184,169,.12)}
+.sbi .ic{font-size:15px;flex-shrink:0;width:20px;text-align:center}
+.sbi .lb{font-size:12px;opacity:0;transition:opacity .15s}
+.sb.open .sbi .lb{opacity:1}
+.sbi-sub{padding-left:8px}
+.main{flex:1;overflow-y:auto;padding:16px;background:var(--bg)}
+.btn{padding:5px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text);display:inline-flex;align-items:center;gap:4px;transition:all .15s;white-space:nowrap}
+.btn-teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-teal:hover{background:var(--teal-d)}
+.btn-teal:disabled{background:#9ca3af;border-color:#9ca3af;cursor:not-allowed;opacity:.7}
+.btn-out{background:transparent;border-color:var(--border);color:var(--muted)}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:4px}
+input,select,textarea{border:1px solid var(--border);border-radius:var(--r);padding:5px 10px;font-size:12px;color:var(--text);background:var(--white);outline:none;width:100%}
+input:focus,select:focus{border-color:var(--teal)}
+input::placeholder{color:#9ca3af}
+.fl{display:flex;flex-direction:column;gap:2px}
+.fl label{font-size:10px;color:var(--muted);font-weight:500}
+.filters{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.fg5{display:grid;grid-template-columns:140px 160px 1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:0}
+.f-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+/* HOME */
+.sector-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.sector-box{background:var(--white);border:1px solid var(--border);border-radius:var(--r)}
+.sector-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600}
+.sector-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.sc{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s}
+.sc:hover{border-color:var(--teal);background:var(--teal-l)}
+.sc-ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ig{background:#dcfce7;color:#15803d} .it{background:var(--teal-l);color:#0f6e56} .io{background:#ffedd5;color:#c2410c}
+.sc-num{font-size:20px;font-weight:700;line-height:1} .sc-lbl{font-size:10px;color:var(--muted)}
+.ort-box{background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px}
+.ort-hdr{padding:10px 14px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border)}
+.ort-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.lists-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.list-box{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.list-title{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+.li{border-left:3px solid var(--green);padding:6px 8px;margin-bottom:5px;background:#f9fafb;border-radius:0 4px 4px 0;font-size:11px;cursor:pointer}
+.li.r{border-left-color:var(--red)}
+.li strong{display:block;color:var(--text);margin-bottom:1px} .li span{color:var(--muted);font-size:10px}
+/* TABS */
+.tabs1{display:flex;gap:0}
+.t1{padding:8px 14px;font-size:12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s}
+.t1.act{color:var(--teal);border-bottom-color:var(--teal);font-weight:500}
+.tabs2{display:flex;gap:0;border-bottom:1px solid var(--border)}
+.t2{padding:7px 14px;font-size:12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .15s}
+.t2.act{color:var(--teal);border-bottom-color:var(--teal);font-weight:500}
+/* TABLE */
+.tbl{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.tbl-tabs{border-bottom:1px solid var(--border);padding:0 14px;display:flex;background:var(--white)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:#f8fafc}
+th{padding:8px 10px;text-align:left;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:7px 10px;font-size:12px;color:#374151;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr.dr:hover>td{background:#f9fffe}
+tr:last-child>td{border-bottom:none}
+.exp-tr{display:none;background:#f8fafc}
+.exp-tr.show{display:table-row}
+.exp-td{padding:0!important;border-bottom:1px solid var(--border)!important}
+.sub-tbl{width:100%;border-collapse:collapse}
+.sub-tbl th{font-size:10px;font-weight:600;color:var(--muted);padding:6px 10px;background:#f1f5f9;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.sub-tbl td{font-size:12px;padding:7px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.sub-tbl tr:last-child td{border-bottom:none}
+.sub-acts{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;background:#f8fafc;border-top:1px solid var(--border);align-items:center}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:600;white-space:nowrap}
+.bI{background:var(--teal-l);color:#0f6e56} .bM{background:var(--blue-l);color:#1e40af}
+.bAPR{background:var(--green-l);color:var(--green);border:1px solid #86efac}
+.bAUT{border:1px solid var(--green);color:var(--green);background:transparent}
+.bSOL{border:1px solid var(--teal);color:var(--teal);background:transparent}
+.bREM{background:#fff7ed;color:#c2410c;border:1px solid #fdba74}
+/* ICON BUTTONS */
+.icb{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;display:inline-flex;align-items:center;gap:3px;line-height:1;transition:all .15s;white-space:nowrap}
+.icb:hover{background:var(--teal-l);border-color:var(--teal)}
+.icb.ok{background:var(--teal-l);border-color:var(--teal);color:#0f6e56}
+.icb.del:hover{background:var(--red-l);border-color:var(--red)}
+.eye-btn{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:3px 8px;cursor:pointer;color:var(--muted);font-size:14px;line-height:1}
+.eye-btn:hover{background:var(--teal-l);border-color:var(--teal)}
+.dots-btn{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:3px 8px;cursor:pointer;color:var(--muted);font-size:15px;line-height:1}
+.dots-btn:hover{background:var(--teal-l);border-color:var(--teal);color:var(--teal)}
+/* TOOLTIP */
+.tipw{position:relative;display:inline-flex}
+.tipw .tip{visibility:hidden;opacity:0;background:#1a1a2e;color:#fff;font-size:10px;padding:3px 7px;border-radius:4px;white-space:nowrap;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:500;pointer-events:none;transition:opacity .15s}
+.tipw:hover .tip{visibility:visible;opacity:1}
+/* DROPDOWN */
+.dd{position:relative;display:inline-block}
+.ddm{display:none;position:absolute;right:0;top:calc(100% + 3px);background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:100;min-width:210px;overflow:hidden}
+.ddm.open{display:block}
+.ddi{padding:7px 12px;font-size:12px;color:#374151;cursor:pointer;display:flex;align-items:center;gap:6px}
+.ddi:hover{background:var(--teal-l);color:var(--teal)}
+.ddi.off{color:#9ca3af!important;cursor:not-allowed!important}
+.ddi.off:hover{background:transparent!important}
+.ddi-sep{height:1px;background:var(--border);margin:2px 0}
+/* OVERLAY + DRAWER */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200}
+.ov.open{display:block}
+.drw{position:fixed;top:0;right:-500px;width:460px;height:100vh;background:var(--white);z-index:201;display:flex;flex-direction:column;transition:right .25s;box-shadow:-4px 0 24px rgba(0,0,0,.12)}
+.drw.open{right:0}
+.drw-hdr{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.drw-title{font-size:14px;font-weight:600}
+.drw-body{flex:1;overflow-y:auto;padding:16px}
+.drw-ftr{padding:10px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+.xbtn{background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted);line-height:1}
+/* MODALS */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;align-items:center;justify-content:center}
+.mov.open{display:flex}
+.modal{background:var(--white);border-radius:8px;width:420px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.m-hdr{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;font-size:14px;font-weight:600}
+.m-body{padding:16px;overflow-y:auto;flex:1}
+.m-ftr{padding:10px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+/* UPLOAD */
+.upz{border:1.5px dashed var(--border);border-radius:var(--r);padding:20px;text-align:center;background:#fafafa}
+.upz-ic{font-size:26px;color:#93c5fd;margin-bottom:6px}
+.upz-txt{font-size:11px;color:var(--muted);margin-bottom:8px}
+.upz-req{font-size:10px;color:var(--red);margin-top:4px}
+.upz-ok{display:none;background:var(--teal-l);border:1px solid var(--teal);border-radius:4px;padding:6px 10px;font-size:11px;color:#0f6e56;margin-top:8px;align-items:center;gap:4px}
+.upz-ok.show{display:flex}
+/* PRESUPUESTO ITEM */
+.pi{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);margin-bottom:5px;background:#f8fafc;font-size:12px}
+.pi-ic{color:var(--red);font-size:16px;flex-shrink:0}
+.pi-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* DR INFO */
+.dr-info{background:#f8fafc;border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:12px}
+.dr-info-title{font-size:13px;font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.dr-info-row{color:var(--muted);margin-bottom:2px}
+.dr-section{font-size:12px;font-weight:600;margin:12px 0 6px}
+.dr-item{background:#f8fafc;border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;margin-bottom:6px}
+.dr-item-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.dr-item-row{display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:4px;border-top:1px solid var(--border)}
+/* PAG */
+.pag{padding:8px 12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;color:var(--muted)}
+.pag select{width:auto;padding:2px 5px;font-size:11px}
+.pag-btn{padding:2px 7px;border:1px solid var(--border);border-radius:3px;background:var(--white);cursor:pointer;font-size:11px}
+.pag-btn:hover{background:var(--teal-l);border-color:var(--teal)}
+/* MISC */
+.info-bar{background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:6px 10px;font-size:11px;color:#92400e;display:flex;gap:5px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#166534;color:#fff;padding:9px 16px;border-radius:6px;font-size:12px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:transform .3s;z-index:500;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.chev{background:none;border:none;cursor:pointer;color:var(--muted);font-size:11px;padding:2px;transition:transform .2s;width:18px;text-align:center}
+.chev.open{transform:rotate(90deg)}
+.hint{font-size:11px;color:var(--muted)} .hint.ok{color:#0f6e56}
+.empty{text-align:center;padding:28px;color:var(--muted);font-size:12px;font-style:italic}
+.row{display:flex;align-items:center;gap:6px}
+.ml{margin-left:auto}
+hr.sep{border:none;border-top:1px solid var(--border);margin:10px 0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="sL" class="screen active" style="background:#0d1117;align-items:center;justify-content:center">
+  <div style="background:#1a2035;border-radius:12px;padding:32px 38px;width:370px;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+    <div style="text-align:center;margin-bottom:22px">
+      <div style="font-size:22px;font-weight:700;color:#e2e8f0">Colonia<em style="color:#00B8A9;font-style:normal">Suiza</em><em style="color:#00B8A9;font-style:normal">*</em></div>
+      <div style="font-size:12px;color:#64748b;margin-top:6px">Ingrese a su cuenta</div>
+    </div>
+    <div style="margin-bottom:12px;position:relative">
+      <label style="position:absolute;top:-7px;left:10px;background:#1a2035;padding:0 3px;font-size:10px;color:#64748b;z-index:1">Nombre de Usuario</label>
+      <input value="ayi.tramitadores.or" style="background:#0d1117;border:1px solid #2d3561;color:#e2e8f0;border-radius:8px;padding:9px 11px;font-size:13px"/>
+    </div>
+    <div style="margin-bottom:18px;position:relative">
+      <label style="position:absolute;top:-7px;left:10px;background:#1a2035;padding:0 3px;font-size:10px;color:#64748b;z-index:1">Contraseña</label>
+      <input type="password" value="9_jq6IGF" style="background:#0d1117;border:1px solid #2d3561;color:#e2e8f0;border-radius:8px;padding:9px 11px;font-size:13px"/>
+    </div>
+    <button onclick="go('sH')" style="width:100%;padding:10px;background:#00B8A9;color:#fff;border:none;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer">Ingresar</button>
+    <div style="text-align:center;margin-top:14px">
+      <a href="#" style="color:#00B8A9;font-size:11px;text-decoration:none;display:block;margin-bottom:5px">Cambiar Contraseña</a>
+      <a href="#" style="color:#00B8A9;font-size:11px;text-decoration:none">¿Olvidaste tu contraseña?</a>
+    </div>
+    <div style="text-align:center;margin-top:12px;font-size:10px;color:#475569;line-height:1.5">¿Necesitás ayuda? Comunicate con<br><a href="#" style="color:#00B8A9">mesa_glpi@colonia-suiza.com</a> o ingresá al <a href="#" style="color:#00B8A9">portal de soporte</a>.</div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="sH" class="screen">
+  <div class="hdr">
+    <div class="hdr-l"><button class="hdr-menu" onclick="toggleSB('sbH')">☰</button><div class="logo">Colonia<br><em>Suiza</em>*</div><div class="hdr-div"></div><div class="hdr-title">Sistema de administración de siniestros</div></div>
+    <div class="hdr-r"><div class="hdr-srch">🔍</div><button class="hdr-ic">🔔</button><button class="hdr-ic">💬</button><div class="hdr-user"><strong>or ayi.tramitadores</strong><span>Ortopedia</span></div><div class="avatar">A</div><button class="hdr-ic">⚙</button><button class="hdr-ic" onclick="go('sL')">→</button></div>
+  </div>
+  <div class="layout">
+    <nav class="sb" id="sbH">
+      <div class="sbi act"><span class="ic">🏠</span><span class="lb">Inicio</span></div>
+      <div class="sbi"><span class="ic">⊞</span><span class="lb">Consulta Siniestros</span></div>
+      <div class="sbi"><span class="ic">≡</span><span class="lb">Solicitudes Genéricas</span></div>
+      <div class="sbi"><span class="ic">🦴</span><span class="lb">Ortopedia</span></div>
+      <div class="sbi"><span class="ic">💊</span><span class="lb">Insumos y Medicación</span></div>
+      <div class="sbi sbi-sub" onclick="go('sO')"><span class="ic">🏥</span><span class="lb">Sector Ortopedia</span></div>
+      <div class="sbi sbi-sub" onclick="go('sC')"><span class="ic">🛒</span><span class="lb">Sector Compras</span></div>
+    </nav>
+    <main class="main">
+      <div class="filters" style="margin-bottom:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+          <div class="fl"><label>Clientes</label><select><option>Seleccionar</option></select></div>
+          <div class="fl"><label>Cuentas</label><select><option>Seleccionar</option></select></div>
+          <div class="fl"><label>Referentes</label><select><option>Seleccionar</option></select></div>
+          <div class="fl"><label>Gestores</label><select><option>Seleccionar</option></select></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-out">Limpiar filtros</button>
+          <button class="btn btn-out">Aplicar filtros</button>
+        </div>
+      </div>
+      <div class="sector-row">
+        <div class="sector-box">
+          <div class="sector-hdr">Sector Ortopedia <button class="btn btn-sm btn-out">📊 Descargar Excel</button></div>
+          <div class="sector-cards">
+            <div class="sc" onclick="go('sO')"><div class="sc-ic it">📋</div><div><div class="sc-num">0</div><div class="sc-lbl">Pendientes de Remito</div></div></div>
+            <div class="sc" onclick="go('sO')"><div class="sc-ic ig">💊</div><div><div class="sc-num">3</div><div class="sc-lbl">Insumos y Medicación</div></div></div>
+          </div>
+        </div>
+        <div class="sector-box">
+          <div class="sector-hdr">Sector Compras <button class="btn btn-sm btn-out">📊 Descargar Excel</button></div>
+          <div class="sector-cards">
+            <div class="sc" onclick="go('sC')"><div class="sc-ic it">📋</div><div><div class="sc-num" id="home-rem">0</div><div class="sc-lbl">Pendientes de Remito</div></div></div>
+            <div class="sc" onclick="go('sC')"><div class="sc-ic ig">💊</div><div><div class="sc-num" id="home-ins">2</div><div class="sc-lbl">Insumos y Medicación</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ort-box">
+        <div class="ort-hdr">Ortopedias</div>
+        <div class="ort-cards">
+          <div class="sc"><div class="sc-ic ig">✅</div><div><div class="sc-num">0</div><div class="sc-lbl">Alquiladas activas</div></div></div>
+          <div class="sc"><div class="sc-ic io">⚠️</div><div><div class="sc-num">0</div><div class="sc-lbl">Alquiladas por vencer</div></div></div>
+        </div>
+      </div>
+      <div class="lists-row">
+        <div class="list-box">
+          <div class="list-title">Pendientes de Gestión <span style="color:var(--muted);font-weight:400">Total: 13</span></div>
+          <div class="li" onclick="go('sC')"><strong>Denuncia: 999029</strong><span>AUT MODERADA QA SENTINEL · ID Pedido: 34215</span></div>
+          <div class="li" onclick="go('sC')"><strong>Denuncia: 464014</strong><span>Juan Carlos Testing · ID Pedido: 34214</span></div>
+          <div class="li" onclick="go('sC')"><strong>Denuncia: 464577</strong><span>ELVIRA MONICA BARCAS · ID Pedido: 34213</span></div>
+          <div class="li" onclick="go('sC')"><strong>Denuncia: 446422</strong><span>RIEDEL SILVIO FACUNDO TORRES · ID Pedido: 34211</span></div>
+        </div>
+        <div class="list-box">
+          <div class="list-title">Pendientes de Entrega <span style="color:var(--muted);font-weight:400">Total: 109</span></div>
+          <div class="li r" onclick="go('sC')"><strong>Denuncia: 999034</strong><span>VANESA YANINA BURMAN · ID Pedido: 34219</span></div>
+          <div class="li r"><strong>Denuncia: 464477</strong><span>MIRIAM SOLEDAD SILVEIRA · ID Pedido: 34218</span></div>
+          <div class="li r"><strong>Denuncia: 999034</strong><span>VANESA YANINA BURMAN · ID Pedido: 34217</span></div>
+          <div class="li r"><strong>Denuncia: 999034</strong><span>VANESA YANINA BURMAN · ID Pedido: 34216</span></div>
+        </div>
+        <div class="list-box">
+          <div class="list-title">Alquiladas <span style="color:var(--muted);font-weight:400">Total: 0</span></div>
+          <div style="font-size:11px;color:var(--muted);font-style:italic">No se encontraron registros disponibles en este momento</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- SECTOR ORTOPEDIA -->
+<div id="sO" class="screen">
+  <div class="hdr">
+    <div class="hdr-l"><button class="hdr-menu" onclick="toggleSB('sbO')">☰</button><div class="logo">Colonia<br><em>Suiza</em>*</div><div class="hdr-div"></div><div class="hdr-title">Insumos y Medicación — Ortopedia</div></div>
+    <div class="hdr-r"><div class="hdr-srch">🔍</div><button class="hdr-ic">🔔</button><button class="hdr-ic">💬</button><div class="hdr-user"><strong>or ayi.tramitadores</strong><span>Ortopedia</span></div><div class="avatar">A</div><button class="hdr-ic">⚙</button><button class="hdr-ic" onclick="go('sL')">→</button></div>
+  </div>
+  <div class="layout">
+    <nav class="sb" id="sbO">
+      <div class="sbi" onclick="go('sH')"><span class="ic">🏠</span><span class="lb">Inicio</span></div>
+      <div class="sbi"><span class="ic">⊞</span><span class="lb">Consulta Siniestros</span></div>
+      <div class="sbi"><span class="ic">≡</span><span class="lb">Solicitudes Genéricas</span></div>
+      <div class="sbi"><span class="ic">🦴</span><span class="lb">Ortopedia</span></div>
+      <div class="sbi act"><span class="ic">💊</span><span class="lb">Insumos y Medicación</span></div>
+      <div class="sbi sbi-sub act"><span class="ic">🏥</span><span class="lb">Sector Ortopedia</span></div>
+      <div class="sbi sbi-sub" onclick="go('sC')"><span class="ic">🛒</span><span class="lb">Sector Compras</span></div>
+    </nav>
+    <main class="main">
+      <div class="filters">
+        <div class="fg5" style="margin-bottom:8px">
+          <div class="fl"><label>ID Pedido</label><input placeholder="Ingresar solo números"/></div>
+          <div class="fl"><label>DNI</label><div style="display:grid;grid-template-columns:42px 1fr;gap:3px"><select style="padding:4px 3px"><option>DNI</option></select><input placeholder="Solo números"/></div></div>
+          <div class="fl"><label>Nro. Denuncia</label><input placeholder="Ingresar"/></div>
+          <div class="fl"><label>Nombre y Apellido</label><input placeholder="Ingresar"/></div>
+          <div class="fl"><label>Gestores</label><select><option>Seleccionar</option></select></div>
+        </div>
+        <div class="fg3"><div class="fl"><label>Clientes</label><select><option>Seleccionar</option></select></div><div class="fl"><label>Cuentas</label><select><option>Seleccionar</option></select></div><div class="fl"><label>Referentes</label><select><option>Seleccionar</option></select></div></div>
+        <div class="f-actions"><button class="btn btn-out">Limpiar filtros</button><button class="btn btn-teal">Buscar</button></div>
+      </div>
+      <div class="tbl">
+        <div class="tbl-tabs"><div class="t1 act">Insumos</div><div class="t1">Medicación</div></div>
+        <div style="padding:0 14px;border-bottom:1px solid var(--border)"><div class="tabs2"><div class="t2 act">Presupuestos pendiente de autorizar</div><div class="t2">Pendientes de entrega</div><div class="t2">Pendientes de remito</div><div class="t2">Gestionadas</div></div></div>
+        <div class="info-bar" style="margin:8px 12px">ℹ️ <span><strong>Actualización:</strong> Insumos y Medicación unificados. Badge <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> identifica cada ítem.</span></div>
+        <table>
+          <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
+          <tbody>
+            <tr class="dr"><td><button class="chev" onclick="toggleExp('oE17',this)">▶</button></td><td><strong>17</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td><td>09001</td><td>Marcelo Fabian Mirol</td><td>22427146</td><td>09/12/2025</td><td>-</td><td>Alan Poleri</td><td>10/12/2025</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Maria Luisa Garay</td><td>Obs Sin Remito</td>
+            <td><div class="row"><button class="eye-btn">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('oddO17')">⋮</button><div class="ddm" id="oddO17"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div><div class="ddi-sep"></div><div class="ddi">📎 Adjuntar Presupuesto</div><div class="ddi off">📄 Ver Presupuestos</div><div class="ddi-sep"></div><div class="ddi off">📄 Ver Presupuesto Autorizado</div><div class="ddi off">🧾 Ver Remito</div></div></div></div></td></tr>
+            <tr class="exp-tr" id="oE17"><td class="exp-td" colspan="14"><table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th></tr></thead><tbody><tr><td><span class="badge bI">I</span></td><td>2</td><td>GUANTES DE LATEX</td></tr><tr><td><span class="badge bI">I</span></td><td>2</td><td>JERINGAS</td></tr><tr><td><span class="badge bM">M</span></td><td>2</td><td>GASAS</td></tr></tbody></table></td></tr>
+          </tbody>
+        </table>
+        <div class="pag"><select>10 ▾</select><span>1–1 de 1</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- SECTOR COMPRAS -->
+<div id="sC" class="screen">
+  <div class="hdr">
+    <div class="hdr-l"><button class="hdr-menu" onclick="toggleSB('sbC')">☰</button><div class="logo">Colonia<br><em>Suiza</em>*</div><div class="hdr-div"></div><div class="hdr-title">Insumos y Medicación — Compras</div></div>
+    <div class="hdr-r"><div class="hdr-srch">🔍</div><button class="hdr-ic">🔔</button><button class="hdr-ic">💬</button><div class="hdr-user"><strong>or ayi.tramitadores</strong><span>Ortopedia</span></div><div class="avatar">A</div><button class="hdr-ic">⚙</button><button class="hdr-ic" onclick="go('sL')">→</button></div>
+  </div>
+  <div class="layout">
+    <nav class="sb" id="sbC">
+      <div class="sbi" onclick="go('sH')"><span class="ic">🏠</span><span class="lb">Inicio</span></div>
+      <div class="sbi"><span class="ic">⊞</span><span class="lb">Consulta Siniestros</span></div>
+      <div class="sbi"><span class="ic">≡</span><span class="lb">Solicitudes Genéricas</span></div>
+      <div class="sbi"><span class="ic">🦴</span><span class="lb">Ortopedia</span></div>
+      <div class="sbi act"><span class="ic">💊</span><span class="lb">Insumos y Medicación</span></div>
+      <div class="sbi sbi-sub" onclick="go('sO')"><span class="ic">🏥</span><span class="lb">Sector Ortopedia</span></div>
+      <div class="sbi sbi-sub act"><span class="ic">🛒</span><span class="lb">Sector Compras</span></div>
+    </nav>
+    <main class="main">
+      <div class="filters">
+        <div class="fg5" style="margin-bottom:8px">
+          <div class="fl"><label>ID Pedido</label><input placeholder="Ingresar solo números"/></div>
+          <div class="fl"><label>DNI</label><div style="display:grid;grid-template-columns:42px 1fr;gap:3px"><select style="padding:4px 3px"><option>DNI</option></select><input placeholder="Solo números"/></div></div>
+          <div class="fl"><label>Nro. Denuncia</label><input placeholder="Ingresar"/></div>
+          <div class="fl"><label>Nombre y Apellido</label><input placeholder="Ingresar"/></div>
+          <div class="fl"><label>Gestores</label><select><option>Seleccionar</option></select></div>
+        </div>
+        <div class="fg3"><div class="fl"><label>Clientes</label><select><option>Seleccionar</option></select></div><div class="fl"><label>Cuentas</label><select><option>Seleccionar</option></select></div><div class="fl"><label>Referentes</label><select><option>Seleccionar</option></select></div></div>
+        <div class="f-actions"><button class="btn btn-out">Limpiar filtros</button><button class="btn btn-teal">Buscar</button></div>
+      </div>
+      <div class="tbl">
+        <div class="tbl-tabs"><div class="t1 act" id="t1I" onclick="st1('I')">Insumos</div><div class="t1" id="t1M" onclick="st1('M')">Medicación</div></div>
+        <div style="padding:0 14px;border-bottom:1px solid var(--border)">
+          <div class="tabs2">
+            <div class="t2 act" id="tab-pres" onclick="stab('pres')">Presupuestos pendiente de autorizar</div>
+            <div class="t2" id="tab-ent" onclick="stab('ent')">Pendientes de entrega</div>
+            <div class="t2" id="tab-rem" onclick="stab('rem')">Pendientes de remito</div>
+            <div class="t2" id="tab-gest" onclick="stab('gest')">Gestionadas</div>
+          </div>
+        </div>
+        <div class="info-bar" style="margin:8px 12px">ℹ️ <span><strong>Actualización:</strong> Insumos y Medicación unificados. Badge <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> identifica cada ítem. Cargá el presupuesto autorizado (⬆) por cada ítem antes de continuar.</span></div>
+
+        <!-- TAB PRES -->
+        <div id="sec-pres">
+          <table>
+            <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
+            <tbody id="tbody-pres">
+              <tr class="dr" id="r43p"><td><button class="chev" onclick="toggleExp('e43p',this)">▶</button></td><td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td><td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td><td>25/08/2026</td><td>25/08/2026</td><td>Alan Poleri</td><td>-</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
+                <td><div class="row"><button class="eye-btn" onclick="openM('mOrden')">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('dd43p')">⋮</button><div class="ddm" id="dd43p">
+                  <div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div>
+                  <div class="ddi-sep"></div>
+                  <div class="ddi" onclick="openAdjPres()">📎 Adjuntar Presupuesto</div>
+                  <div class="ddi" id="ddi-ver-pres" onclick="openVerPres()">📄 Ver Presupuestos</div>
+                </div></div></div></td>
+              </tr>
+              <tr class="exp-tr" id="e43p">
+                <td class="exp-td" colspan="14">
+                  <table class="sub-tbl">
+                    <thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th style="min-width:150px;text-align:center">PRES. AUTORIZADO</th><th style="width:36px"></th></tr></thead>
+                    <tbody>
+                      <tr><td><span class="badge bI">I</span></td><td>10</td><td>JERINGAS</td>
+                        <td style="text-align:center"><div class="tipw"><button class="icb" id="pb0" onclick="openPA(0)">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado para JERINGAS</span></div></td>
+                        <td><button class="icb del" id="pd0" onclick="delPA(0)" style="display:none">🗑</button></td></tr>
+                      <tr><td><span class="badge bM">M</span></td><td>2</td><td>DICLOFENAC</td>
+                        <td style="text-align:center"><div class="tipw"><button class="icb" id="pb1" onclick="openPA(1)">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado para DICLOFENAC</span></div></td>
+                        <td><button class="icb del" id="pd1" onclick="delPA(1)" style="display:none">🗑</button></td></tr>
+                      <tr><td><span class="badge bI">I</span></td><td>5</td><td>GASAS X1000</td>
+                        <td style="text-align:center"><div class="tipw"><button class="icb" id="pb2" onclick="openPA(2)">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado para GASAS X1000</span></div></td>
+                        <td><button class="icb del" id="pd2" onclick="delPA(2)" style="display:none">🗑</button></td></tr>
+                    </tbody>
+                  </table>
+                  <div class="sub-acts">
+                    <span class="hint" id="pres-hint">Cargá el presupuesto autorizado de cada ítem para continuar</span>
+                    <button class="btn btn-teal" id="btn-aut" onclick="confirmarAut()" disabled>Confirmar autorizaciones →</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="dr" id="r41p"><td><button class="chev" onclick="toggleExp('e41p',this)">▶</button></td><td><strong>41</strong></td><td><span class="badge bI">I</span></td><td>IA999031</td><td>AUT SECUNDARIO QA SENTINEL</td><td>99903101</td><td>24/08/2026</td><td>24/08/2026</td><td>Alan Poleri</td><td>-</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>-</td>
+                <td><div class="row"><button class="eye-btn" onclick="openM('mOrden')">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('dd41p')">⋮</button><div class="ddm" id="dd41p">
+                  <div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div>
+                  <div class="ddi-sep"></div>
+                  <div class="ddi" onclick="openAdjPres()">📎 Adjuntar Presupuesto</div>
+                  <div class="ddi off">📄 Ver Presupuestos</div>
+                </div></div></div></td>
+              </tr>
+              <tr class="exp-tr" id="e41p"><td class="exp-td" colspan="14">
+                <table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th style="text-align:center">PRES. AUTORIZADO</th><th></th></tr></thead>
+                <tbody><tr><td><span class="badge bI">I</span></td><td>10</td><td>JERINGAS</td><td style="text-align:center"><div class="tipw"><button class="icb">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado</span></div></td><td></td></tr></tbody></table>
+                <div class="sub-acts"><span class="hint">Cargá el presupuesto autorizado de cada ítem para continuar</span><button class="btn btn-teal" disabled>Confirmar autorizaciones →</button></div>
+              </td></tr>
+            </tbody>
+          </table>
+          <div class="pag"><select>10 ▾</select><span id="pag-p">1–2 de 2</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+        </div>
+
+        <!-- TAB ENT -->
+        <div id="sec-ent" style="display:none">
+          <table>
+            <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>FECHA AUTORIZACIÓN</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
+            <tbody id="tbody-ent"><tr><td colspan="15" class="empty">No hay pedidos pendientes de entrega.</td></tr></tbody>
+          </table>
+          <div class="pag"><select>10 ▾</select><span id="pag-e">0–0 de 0</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+        </div>
+
+        <!-- TAB REM -->
+        <div id="sec-rem" style="display:none">
+          <table>
+            <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUTORIZACIÓN</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
+            <tbody id="tbody-rem"><tr><td colspan="14" class="empty">No hay pedidos pendientes de remito.</td></tr></tbody>
+          </table>
+          <div class="pag"><select>10 ▾</select><span id="pag-r">0–0 de 0</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+        </div>
+
+        <!-- TAB GEST -->
+        <div id="sec-gest" style="display:none">
+          <table>
+            <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>FECHA AUTORIZACIÓN</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
+            <tbody id="tbody-gest">
+              <tr class="dr"><td><button class="chev" onclick="toggleExp('e39g',this)">▶</button></td><td><strong>39</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td><td>09001</td><td>Marcelo Fabian Mirol</td><td>22427146</td><td>22/06/2026</td><td>22/06/2026</td><td>24/08/2026</td><td>Desiree Romero</td><td>24/08/2026</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Maria Luisa Garay</td><td>-</td>
+                <td><div class="dd"><button class="dots-btn" onclick="toggleDD('dd39g')">⋮</button><div class="ddm" id="dd39g"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div></div></div></td></tr>
+              <tr class="exp-tr" id="e39g"><td class="exp-td" colspan="15"><table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th>REMITO</th></tr></thead>
+              <tbody><tr><td><span class="badge bI">I</span></td><td>10</td><td>JERINGAS</td><td><button class="icb">👁 Ver</button></td><td><button class="icb">👁 Ver</button></td></tr><tr><td><span class="badge bM">M</span></td><td>2</td><td>DICLOFENAC</td><td><button class="icb">👁 Ver</button></td><td><button class="icb">👁 Ver</button></td></tr><tr><td><span class="badge bI">I</span></td><td>5</td><td>GASAS X1000</td><td><button class="icb">👁 Ver</button></td><td><button class="icb">👁 Ver</button></td></tr></tbody></table></td></tr>
+            </tbody>
+          </table>
+          <div class="pag"><select>10 ▾</select><span id="pag-g">1–1 de 1</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: ORDEN MÉDICA -->
+<div class="mov" id="mOrden"><div class="modal" onclick="event.stopPropagation()">
+  <div class="m-hdr">Ver Orden Médica <button class="xbtn" onclick="closeM('mOrden')">×</button></div>
+  <div class="m-body"><p style="font-size:12px;color:var(--muted);margin-bottom:12px">Orden médica autorizada por el auditor al aprobar la solicitud.</p><div class="pi"><span class="pi-ic">📄</span><span class="pi-name">orden_medica_firmada_43.pdf</span><button class="icb">👁 Ver</button></div></div>
+  <div class="m-ftr"><button class="btn btn-teal" onclick="closeM('mOrden')">Cerrar</button></div>
+</div></div>
+
+<!-- MODAL: ADJUNTAR PRESUPUESTO COMÚN -->
+<div class="mov" id="mAdjPres"><div class="modal" onclick="event.stopPropagation()">
+  <div class="m-hdr">Carga de Presupuesto <button class="xbtn" onclick="closeM('mAdjPres')">×</button></div>
+  <div class="m-body">
+    <div class="upz"><div class="upz-ic">⬆</div><div class="upz-txt">Subir o arrastrar archivo aquí.</div><button class="btn btn-out" onclick="simUploadPComun()">Seleccionar archivo</button><div class="upz-req">* Requerido</div><div class="upz-ok" id="ap-ok">✅ presupuesto_cargado.pdf</div></div>
+  </div>
+  <div class="m-ftr"><button class="btn btn-out" onclick="closeM('mAdjPres')">Cerrar</button><button class="btn btn-teal" id="btn-aceptar-pc" onclick="aceptarPresComun()" disabled>Aceptar</button></div>
+</div></div>
+
+<!-- MODAL: VER PRESUPUESTOS COMUNES -->
+<div class="mov" id="mVerPres"><div class="modal" onclick="event.stopPropagation()">
+  <div class="m-hdr">Ver Presupuestos <button class="xbtn" onclick="closeM('mVerPres')">×</button></div>
+  <div class="m-body" id="ver-pres-list"></div>
+  <div class="m-ftr"><button class="btn btn-teal" onclick="closeM('mVerPres')">Cerrar</button></div>
+</div></div>
+
+<!-- DRAWER: ADJUNTAR PRESUPUESTO AUTORIZADO (por ítem) -->
+<div class="ov" id="ov-pa" onclick="closeOV('ov-pa','drw-pa')"></div>
+<div class="drw" id="drw-pa">
+  <div class="drw-hdr"><span class="drw-title">Adjuntar Presupuesto Autorizado</span><button class="xbtn" onclick="closeOV('ov-pa','drw-pa')">×</button></div>
+  <div class="drw-body">
+    <div class="dr-info"><div style="font-size:11px;color:var(--muted)">Ítem seleccionado:</div><div style="font-size:13px;font-weight:600;margin-top:3px" id="pa-name">—</div></div>
+    <div class="upz"><div class="upz-ic">⬆</div><div class="upz-txt">Subir o arrastrar archivo aquí.</div><button class="btn btn-out" onclick="simUploadPA()">Seleccionar archivo</button><div class="upz-req">* Requerido</div><div class="upz-ok" id="pa-ok">✅ presupuesto_autorizado.pdf</div></div>
+  </div>
+  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-pa','drw-pa')">Cancelar</button><button class="btn btn-teal" id="btn-save-pa" onclick="savePA()" disabled>Guardar presupuesto</button></div>
+</div>
+
+<!-- DRAWER: GESTIONAR ENTREGA (sin remito, desde ⋮) -->
+<div class="ov" id="ov-ge" onclick="closeOV('ov-ge','drw-ge')"></div>
+<div class="drw" id="drw-ge">
+  <div class="drw-hdr"><span class="drw-title">Gestionar Entrega</span><button class="xbtn" onclick="closeOV('ov-ge','drw-ge')">×</button></div>
+  <div class="drw-body">
+    <div class="dr-info"><div class="dr-info-title">Pedido: #43 <span class="badge bAUT">Autorizado</span></div><div class="dr-info-row"><strong>Solicitante:</strong> AyiOperador Tramitador QA</div><div class="dr-info-row"><strong>Fecha solicitud:</strong> 25/08/2026</div><div class="dr-info-row"><strong>Centro Médico:</strong> CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</div></div>
+    <div class="dr-section">Ítems aprobados:</div>
+    <div id="ge-items"></div>
+    <hr class="sep"/>
+    <div class="fl" style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;display:block">Fecha de entrega <span style="color:var(--red)">*</span></label><input type="date" id="ge-fecha" oninput="checkGE()" style="max-width:200px"/><div style="font-size:10px;color:var(--muted);margin-top:2px">Obligatoria para habilitar "Entregado"</div></div>
+    <div class="fl"><label style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px;display:block">Observaciones</label><textarea rows="2" placeholder="Ingrese la observación" style="resize:none"></textarea></div>
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:7px 10px;font-size:11px;color:#92400e;margin-top:10px">💡 Sin remito → pasa a <strong>Pendientes de remito</strong>.</div>
+  </div>
+  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-ge','drw-ge')">Cancelar</button><button class="btn btn-teal" id="btn-ent-ge" onclick="confirmEntSinRemito()" disabled>Entregado</button></div>
+</div>
+
+<!-- DRAWER: GESTIONAR ENTREGA CON REMITO (desde botón) -->
+<div class="ov" id="ov-ger" onclick="closeOV('ov-ger','drw-ger')"></div>
+<div class="drw" id="drw-ger">
+  <div class="drw-hdr"><span class="drw-title">Gestionar Entrega con Remito</span><button class="xbtn" onclick="closeOV('ov-ger','drw-ger')">×</button></div>
+  <div class="drw-body">
+    <div class="dr-info"><div class="dr-info-title">Pedido: #43 <span class="badge bAUT">Autorizado</span></div><div class="dr-info-row"><strong>Solicitante:</strong> AyiOperador Tramitador QA</div><div class="dr-info-row"><strong>Fecha solicitud:</strong> 25/08/2026</div><div class="dr-info-row"><strong>Centro Médico:</strong> CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</div></div>
+    <div class="fl" style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;display:block">Fecha de entrega <span style="color:var(--red)">*</span></label><input type="date" id="ger-fecha" oninput="checkGER()" style="max-width:200px"/></div>
+    <div class="fl" style="margin-bottom:12px"><label style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px;display:block">Observaciones</label><textarea rows="2" placeholder="Ingrese la observación" style="resize:none"></textarea></div>
+    <div class="dr-section">Ítems — Presupuesto y Remito:</div>
+    <div id="ger-items"></div>
+    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:7px 10px;font-size:11px;color:#92400e;margin-top:10px">💡 Todos los remitos → <strong>Gestionadas</strong>. Parcial → <strong>Pendientes de remito</strong>.</div>
+  </div>
+  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-ger','drw-ger')">Cancelar</button><button class="btn btn-teal" id="btn-ent-ger" onclick="confirmEntConRemito()" disabled>Entregado</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// STATE
+const S={
+  items:[
+    {tipo:'I',cant:10,name:'JERINGAS',pa:false,remito:false},
+    {tipo:'M',cant:2,name:'DICLOFENAC',pa:false,remito:false},
+    {tipo:'I',cant:5,name:'GASAS X1000',pa:false,remito:false},
+  ],
+  presComunes:[{name:'Insumo_Presupuesto_43_698bc.pdf'},{name:'Insumo_Presupuesto_43_98bb0.pdf'}],
+  currentPA:-1, paFileOK:false, adjPresFileOK:false,
+  fechaEnt:'',
+};
+
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function toggleSB(id){document.getElementById(id).classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.ddm.open').forEach(m=>m.classList.remove('open'));});
+function toggleDD(id){const m=document.getElementById(id);document.querySelectorAll('.ddm.open').forEach(x=>{if(x.id!==id)x.classList.remove('open');});m.classList.toggle('open');}
+function toggleExp(id,btn){document.getElementById(id).classList.toggle('show');btn.classList.toggle('open');}
+function stab(t){['pres','ent','rem','gest'].forEach(x=>{document.getElementById('tab-'+x).classList.toggle('act',x===t);document.getElementById('sec-'+x).style.display=x===t?'':'none';});}
+function st1(t){document.getElementById('t1I').classList.toggle('act',t==='I');document.getElementById('t1M').classList.toggle('act',t==='M');}
+
+// MODALS
+function openM(id){document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mov').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// OVERLAYS
+function openOV(ov,dr){document.getElementById(ov).classList.add('open');document.getElementById(dr).classList.add('open');}
+function closeOV(ov,dr){document.getElementById(ov).classList.remove('open');document.getElementById(dr).classList.remove('open');}
+
+// ADJUNTAR PRESUPUESTO COMÚN
+function openAdjPres(){
+  S.adjPresFileOK=false;
+  document.getElementById('ap-ok').classList.remove('show');
+  document.getElementById('btn-aceptar-pc').disabled=true;
+  document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));
+  openM('mAdjPres');
+}
+function simUploadPComun(){S.adjPresFileOK=true;document.getElementById('ap-ok').classList.add('show');document.getElementById('btn-aceptar-pc').disabled=false;}
+function aceptarPresComun(){
+  S.presComunes.push({name:'Insumo_Presupuesto_43_nuevo_'+Date.now()+'.pdf'});
+  closeM('mAdjPres');
+  // Enable ver presupuestos en ambos dropdowns
+  ['dd43p','dd41p'].forEach(id=>{const el=document.getElementById(id);if(el){const items=el.querySelectorAll('.ddi');items.forEach(d=>{if(d.textContent.includes('Ver Presupuestos'))d.classList.remove('off');});}});
+  showToast('✅ Presupuesto cargado correctamente');
+}
+
+// VER PRESUPUESTOS
+function openVerPres(){
+  document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));
+  document.getElementById('ver-pres-list').innerHTML=S.presComunes.map((p,i)=>`
+    <div class="pi"><span class="pi-ic">📄</span><span class="pi-name">${p.name}</span>
+    <button class="icb">👁</button>
+    <button class="icb del" onclick="S.presComunes.splice(${i},1);openVerPres()">🗑</button></div>`).join('');
+  openM('mVerPres');
+}
+
+// ADJUNTAR PRESUPUESTO AUTORIZADO POR ÍTEM
+function openPA(idx){
+  S.currentPA=idx; S.paFileOK=false;
+  const names=['JERINGAS','DICLOFENAC','GASAS X1000'];
+  document.getElementById('pa-name').textContent=(S.items[idx].tipo==='I'?'Insumo: ':'Medicación: ')+S.items[idx].cant+' '+names[idx];
+  document.getElementById('pa-ok').classList.remove('show');
+  document.getElementById('btn-save-pa').disabled=true;
+  openOV('ov-pa','drw-pa');
+}
+function simUploadPA(){S.paFileOK=true;document.getElementById('pa-ok').classList.add('show');document.getElementById('btn-save-pa').disabled=false;}
+function savePA(){
+  const idx=S.currentPA;
+  S.items[idx].pa=true;
+  const btn=document.getElementById('pb'+idx);
+  btn.innerHTML='✓ Cargado'; btn.classList.add('ok'); btn.onclick=null;
+  document.getElementById('pd'+idx).style.display='inline-flex';
+  closeOV('ov-pa','drw-pa');
+  checkAllPA();
+  showToast('✅ Presupuesto autorizado cargado para '+S.items[idx].name);
+}
+function delPA(idx){
+  S.items[idx].pa=false;
+  const btn=document.getElementById('pb'+idx);
+  btn.innerHTML='⬆ Cargar'; btn.classList.remove('ok');
+  btn.onclick=()=>openPA(idx);
+  document.getElementById('pd'+idx).style.display='none';
+  checkAllPA();
+}
+function checkAllPA(){
+  const all=S.items.every(i=>i.pa);
+  const btn=document.getElementById('btn-aut');
+  btn.disabled=!all;
+  const hint=document.getElementById('pres-hint');
+  hint.textContent=all?'✅ Todos los presupuestos cargados — podés confirmar las autorizaciones':'Cargá el presupuesto autorizado de cada ítem para continuar';
+  hint.className=all?'hint ok':'hint';
+}
+
+// CONFIRMAR AUTORIZACIONES → MOVER A ENTREGA
+function confirmarAut(){
+  document.getElementById('r43p').remove();
+  document.getElementById('e43p').remove();
+  document.getElementById('pag-p').textContent='1–1 de 1';
+  buildEntTab();
+  stab('ent');
+  showToast('✅ Pedido #43 movido a Pendientes de entrega');
+}
+function buildEntTab(){
+  document.getElementById('tbody-ent').innerHTML=`
+    <tr class="dr" id="r43e"><td><button class="chev" onclick="toggleExp('e43e',this)">▶</button></td>
+    <td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td>
+    <td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td>
+    <td>25/08/2026</td><td>25/08/2026</td><td>26/08/2026</td><td>Alan Poleri</td><td>-</td>
+    <td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
+    <td><div class="row"><button class="eye-btn" onclick="openM('mOrden')">👁</button>
+    <div class="dd"><button class="dots-btn" onclick="toggleDD('dd43e')">⋮</button><div class="ddm" id="dd43e">
+      <div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div>
+      <div class="ddi" id="ddi-ge" onclick="openGE()">🚚 Gestionar Entrega</div>
+    </div></div></div></td></tr>
+    <tr class="exp-tr" id="e43e"><td class="exp-td" colspan="15">
+      <table class="sub-tbl">
+        <thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th style="width:36px">🗑</th><th>REMITO</th><th style="width:36px">🗑</th></tr></thead>
+        <tbody id="ent-tbody"></tbody>
+      </table>
+      <div class="sub-acts">
+        <span class="hint" id="ent-hint">Cargá al menos 1 remito para habilitar la gestión de entrega con remito</span>
+        <button class="btn btn-teal" id="btn-ger" onclick="openGER()" disabled>Gestionar entrega con remito</button>
+      </div>
+    </td></tr>`;
+  document.getElementById('pag-e').textContent='1–1 de 1';
+  renderEntItems();
+}
+function renderEntItems(){
+  const tb=document.getElementById('ent-tbody');
+  if(!tb)return;
+  tb.innerHTML=S.items.map((it,i)=>`
+    <tr>
+      <td><span class="badge b${it.tipo}">${it.tipo}</span></td><td>${it.cant}</td><td>${it.name}</td>
+      <td><button class="icb ok">✓ Ver pres.</button></td>
+      <td>—</td>
+      <td>${it.remito?`<button class="icb ok">✓ remito</button>`:`<button class="icb" onclick="uploadRem(${i})">📎 Adjuntar</button>`}</td>
+      <td>${it.remito?`<button class="icb del" onclick="delRem(${i})">🗑</button>`:'—'}</td>
+    </tr>`).join('');
+  const any=S.items.some(i=>i.remito);
+  const btn=document.getElementById('btn-ger');
+  if(btn){btn.disabled=!any;const h=document.getElementById('ent-hint');if(h){h.textContent=any?'✅ Podés gestionar la entrega con remito':'Cargá al menos 1 remito para habilitar la gestión de entrega con remito';h.className=any?'hint ok':'hint';}}
+}
+function uploadRem(idx){S.items[idx].remito=true;renderEntItems();showToast('✅ Remito cargado para '+S.items[idx].name);}
+function delRem(idx){S.items[idx].remito=false;renderEntItems();}
+
+// GESTIONAR ENTREGA SIN REMITO
+function openGE(){
+  document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));
+  document.getElementById('ge-fecha').value='';
+  document.getElementById('btn-ent-ge').disabled=true;
+  document.getElementById('ge-items').innerHTML=S.items.map(it=>`
+    <div class="dr-item">
+      <div class="dr-item-top"><span class="badge b${it.tipo}">${it.tipo}</span><span style="font-size:12px;font-weight:500">${it.cant} ${it.name}</span><span class="badge bAPR" style="margin-left:auto">Aprobado</span></div>
+      <div class="dr-item-row"><span style="font-size:11px;color:var(--muted)">Presupuesto:</span><button class="icb ok">✓ Ver presupuesto</button></div>
+    </div>`).join('');
+  openOV('ov-ge','drw-ge');
+}
+function checkGE(){document.getElementById('btn-ent-ge').disabled=!document.getElementById('ge-fecha').value;}
+function confirmEntSinRemito(){
+  S.fechaEnt=document.getElementById('ge-fecha').value;
+  closeOV('ov-ge','drw-ge');
+  moverARemito();
+}
+
+// GESTIONAR ENTREGA CON REMITO
+function openGER(){
+  document.getElementById('ger-fecha').value='';
+  document.getElementById('btn-ent-ger').disabled=true;
+  renderGERItems();
+  openOV('ov-ger','drw-ger');
+}
+function renderGERItems(){
+  const cont=document.getElementById('ger-items');
+  if(!cont)return;
+  cont.innerHTML=S.items.map((it,i)=>`
+    <div class="dr-item">
+      <div class="dr-item-top"><span class="badge b${it.tipo}">${it.tipo}</span><span style="font-size:12px;font-weight:500">${it.cant} ${it.name}</span>${it.remito?'<span class="badge bAPR" style="margin-left:auto">✓ Remito</span>':'<span class="badge bREM" style="margin-left:auto">Sin remito</span>'}</div>
+      <div class="dr-item-row">
+        <button class="icb ok">✓ Ver pres.</button>
+        ${it.remito?`<button class="icb ok">👁 remito</button><button class="icb del" onclick="delRemGER(${i})">🗑</button>`:`<button class="icb" onclick="uploadRemGER(${i})">📎 Adjuntar remito</button>`}
+      </div>
+    </div>`).join('');
+}
+function uploadRemGER(idx){S.items[idx].remito=true;renderGERItems();renderEntItems();showToast('✅ Remito cargado para '+S.items[idx].name);}
+function delRemGER(idx){S.items[idx].remito=false;renderGERItems();renderEntItems();}
+function checkGER(){document.getElementById('btn-ent-ger').disabled=!document.getElementById('ger-fecha').value;}
+function confirmEntConRemito(){
+  S.fechaEnt=document.getElementById('ger-fecha').value;
+  closeOV('ov-ger','drw-ger');
+  if(S.items.every(i=>i.remito)) moverAGestionadas();
+  else moverARemito();
+}
+
+// MOVER A PENDIENTES DE REMITO
+function moverARemito(){
+  document.getElementById('tbody-ent').innerHTML='<tr><td colspan="15" class="empty">No hay pedidos pendientes de entrega.</td></tr>';
+  document.getElementById('pag-e').textContent='0–0 de 0';
+  document.getElementById('tbody-rem').innerHTML=`
+    <tr class="dr" id="r43r"><td><button class="chev" onclick="toggleExp('e43r',this)">▶</button></td>
+    <td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td>
+    <td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td>
+    <td>25/08/2026</td><td>26/08/2026</td><td>Alan Poleri</td>
+    <td>${S.fechaEnt}</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
+    <td><div class="dd"><button class="dots-btn" onclick="toggleDD('dd43r')">⋮</button><div class="ddm" id="dd43r"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div></div></div></td>
+    </tr>
+    <tr class="exp-tr" id="e43r"><td class="exp-td" colspan="14">
+      <table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th>REMITO</th><th style="width:36px">🗑</th></tr></thead>
+      <tbody id="rem-tbody"></tbody></table>
+      <div class="sub-acts"><span class="hint" id="rem-hint">Cargá los remitos pendientes para mover a Gestionadas</span><button class="btn btn-teal" id="btn-completar" onclick="completarRemitos()" disabled>Completar → Gestionadas</button></div>
+    </td></tr>`;
+  document.getElementById('pag-r').textContent='1–1 de 1';
+  document.getElementById('home-rem').textContent='1';
+  renderRemItems();
+  stab('rem');
+  showToast('⚠️ Pedido #43 movido a Pendientes de remito');
+}
+function renderRemItems(){
+  const tb=document.getElementById('rem-tbody');
+  if(!tb)return;
+  tb.innerHTML=S.items.map((it,i)=>`
+    <tr>
+      <td><span class="badge b${it.tipo}">${it.tipo}</span></td><td>${it.cant}</td><td>${it.name}</td>
+      <td><button class="icb ok">✓ Ver pres.</button></td>
+      <td>${it.remito?`<button class="icb ok">✓ remito</button>`:`<button class="icb" onclick="uploadRemRem(${i})">📎 Adjuntar</button>`}</td>
+      <td>${it.remito?`<button class="icb del" onclick="delRemRem(${i})">🗑</button>`:'—'}</td>
+    </tr>`).join('');
+  const all=S.items.every(i=>i.remito);
+  const btn=document.getElementById('btn-completar');
+  if(btn){btn.disabled=!all;const h=document.getElementById('rem-hint');if(h){h.textContent=all?'✅ Todos los remitos cargados — podés mover a Gestionadas':'Cargá los remitos pendientes para mover a Gestionadas';h.className=all?'hint ok':'hint';}}
+}
+function uploadRemRem(idx){S.items[idx].remito=true;renderRemItems();showToast('✅ Remito cargado para '+S.items[idx].name);if(S.items.every(i=>i.remito)){setTimeout(()=>moverAGestionadas(),500);}}
+function delRemRem(idx){S.items[idx].remito=false;renderRemItems();}
+function completarRemitos(){moverAGestionadas();}
+
+// MOVER A GESTIONADAS
+function moverAGestionadas(){
+  document.getElementById('tbody-rem').innerHTML='<tr><td colspan="14" class="empty">No hay pedidos pendientes de remito.</td></tr>';
+  document.getElementById('pag-r').textContent='0–0 de 0';
+  document.getElementById('home-rem').textContent='0';
+  const tb=document.getElementById('tbody-gest');
+  tb.insertAdjacentHTML('afterbegin',`
+    <tr class="dr" id="r43g"><td><button class="chev" onclick="toggleExp('e43g',this)">▶</button></td>
+    <td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td>
+    <td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td>
+    <td>25/08/2026</td><td>25/08/2026</td><td>26/08/2026</td><td>Alan Poleri</td>
+    <td>${S.fechaEnt}</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
+    <td><div class="dd"><button class="dots-btn" onclick="toggleDD('dd43g')">⋮</button><div class="ddm" id="dd43g"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div></div></div></td>
+    </tr>
+    <tr class="exp-tr" id="e43g"><td class="exp-td" colspan="15">
+      <table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th>REMITO</th></tr></thead>
+      <tbody>${S.items.map(it=>`<tr><td><span class="badge b${it.tipo}">${it.tipo}</span></td><td>${it.cant}</td><td>${it.name}</td><td><button class="icb ok">✓ Ver</button></td><td><button class="icb ok">✓ Ver</button></td></tr>`).join('')}</tbody>
+      </table></td></tr>`);
+  const count=tb.querySelectorAll('tr.dr').length;
+  document.getElementById('pag-g').textContent=`1–${count} de ${count}`;
+  stab('gest');
+  showToast('🎉 Pedido #43 movido a Gestionadas exitosamente');
+}
+
+// TOAST
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+</script>
+</body>
+</html>
