@@ -244,6 +244,24 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
 .dots-btn{background:none;border:0.5px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--muted);font-size:16px;line-height:1}
 .dots-btn:hover{background:var(--teal-l);color:var(--teal);border-color:var(--teal)}
 .empty-msg{color:var(--muted);font-size:12px;font-style:italic}
+
+/* ===== v1.1 ===== */
+.aut-box.link{cursor:pointer;transition:border-color .15s,background .15s}
+.aut-box.link:hover{border-color:var(--teal);background:var(--teal-l)}
+.dd-item.off{color:#9ca3af;cursor:not-allowed}
+.dd-item.off:hover{background:transparent;color:#9ca3af}
+.lnk{color:var(--teal);cursor:pointer;text-decoration:underline;margin-left:4px}
+.dialog-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:center;justify-content:center}
+.dialog-overlay.open{display:flex}
+.dialog{background:var(--white);border-radius:12px;width:460px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.dialog-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px}
+.dialog-sep{height:.5px;background:var(--border);margin-bottom:14px}
+.dialog-body{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.dialog-ftr{display:flex;justify-content:flex-end;gap:8px}
+.file-row{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:#f8fafc;border-radius:6px;padding:7px 10px;margin-bottom:6px;font-size:12px;color:var(--text)}
+.file-row .n{flex:1}
+.pend-wrap{background:var(--white);border:0.5px solid var(--border);border-radius:10px;overflow:hidden}
+.pend-note{padding:8px 14px;background:#fffbeb;border-bottom:0.5px solid #fde68a;font-size:12px;color:#92400e}
 </style>
 </head>
 <body>
@@ -337,6 +355,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
           <div class="sect-title">Autorizaciones pendientes <span style="font-size:10px;color:var(--muted);font-weight:400">(últimos 15 días)</span> <button class="btn btn-sm">Ver tabla</button></div>
           <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Incluye todos los gestores de todas las cuentas supervisadas por tu perfil.</div>
           <div class="aut-box"><div class="aut-box-lbl">Totales de FKT</div><div class="aut-num">10</div></div>
+          <div class="aut-box link" onclick="go('s-pend')"><div class="aut-box-lbl">Insumos y medicación</div><div class="aut-num" id="home-aut-im">3</div><div style="font-size:10px;color:var(--teal);margin-top:2px">Ver pedidos pendientes de gestión →</div></div>
         </div>
         <div class="sect-box">
           <div class="sect-title">Nuevos ingresos <span style="font-size:10px;color:var(--muted);font-weight:400">(día de hoy)</span> <button class="btn btn-sm">Ver tabla</button></div>
@@ -685,7 +704,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
 
           <!-- INFO BANNER -->
           <div style="padding:8px 14px;background:#fffbeb;border-bottom:0.5px solid #fde68a;font-size:12px;color:#92400e;display:flex;gap:6px;align-items:center">
-            ℹ️ <span><strong>Nuevo:</strong> Insumos y Medicación unificados en una sola vista. El indicador <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> diferencia cada ítem del pedido.</span>
+            ℹ️ <span><strong>Nuevo:</strong> Insumos y Medicación unificados en una sola vista. El indicador <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> diferencia cada ítem. Desde ⋮ podés ver las <strong>recetas médicas</strong> que adjuntó el gestor antes de aprobar o rechazar.</span>
           </div>
 
           <table id="aud-table">
@@ -720,7 +739,8 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
                   <div class="dropdown">
                     <button class="dots-btn" onclick="toggleDD('ddaud43')">⋮</button>
                     <div class="dd-menu" id="ddaud43">
-                      <div class="dd-item">👁 Ver orden médica</div>
+                      <div class="dd-item" onclick="openReceta(43)">🩺 Ver receta médica</div>
+                      <div class="dd-item off" title="La orden firmada se carga al procesar el pedido">👁 Ver orden médica</div>
                     </div>
                   </div>
                 </td>
@@ -776,6 +796,42 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
   </div>
 </div>
 
+<!-- ====== SCREEN: PEDIDOS PENDIENTES DE GESTIÓN (Insumos y medicación) ====== -->
+<div id="s-pend" class="screen">
+  <div class="hdr">
+    <div class="hdr-left">
+      <button class="hdr-menu" onclick="toggleSidebar('sb-pend')">☰</button>
+      <div class="logo">Colonia<br><span>Suiza</span>*</div>
+      <div class="hdr-title">Sistema de Administración de Siniestro</div>
+    </div>
+    <div class="hdr-right">
+      <button class="hdr-icon">🔍</button>
+      <button class="hdr-icon">🔔<span class="badge">8</span></button>
+      <div class="hdr-user"><strong>Auditoria Medica Auditoria Medica</strong><span>Gestor Incapacidades</span></div>
+    </div>
+  </div>
+  <div class="layout">
+    <nav class="sidebar" id="sb-pend">
+      <div class="sb-item" onclick="go('s-home')"><span class="ic">🏠</span><span class="lbl">Inicio</span></div>
+      <div class="sb-item"><span class="ic">📊</span><span class="lbl">Informes</span></div>
+      <div class="sb-item active"><span class="ic">⏳</span><span class="lbl">Autorizaciones Pendientes</span></div>
+      <div class="sb-item"><span class="ic">📥</span><span class="lbl">Nuevos ingresos</span></div>
+      <div class="sb-item" onclick="go('s-siniestros')"><span class="ic">📋</span><span class="lbl">Siniestros</span></div>
+    </nav>
+    <main class="main">
+      <div class="row" style="margin-bottom:12px"><div class="page-title" style="margin:0">Autorizaciones pendientes — Insumos y medicación</div></div>
+      <div class="pend-wrap">
+        <div class="pend-note">ℹ️ Pedidos de insumos y medicación pendientes de gestión de todos los siniestros. Abrí el siniestro para aprobar o rechazar cada ítem, o revisá las recetas del gestor desde ⋮.</div>
+        <table id="pend-table">
+          <thead><tr><th style="width:30px"></th><th>#PEDIDO</th><th>DENUNCIA</th><th>PACIENTE</th><th>TIPO</th><th>FECHA SOLICITUD</th><th>SOLICITANTE</th><th>CENTRO MÉDICO</th><th>ÁREA DE GESTIÓN</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
+          <tbody id="pend-tbody"></tbody>
+        </table>
+        <div class="pag"><select style="width:auto;padding:3px 6px">10 ▾</select><span id="pend-pag">1–3 de 3</span><button>◀◀</button><button>◀</button><button>▶</button><button>▶▶</button></div>
+      </div>
+    </main>
+  </div>
+</div>
+
 <!-- ====== DRAWER: PROCESAR INSUMOS ====== -->
 <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
 <div class="drawer" id="drawer">
@@ -792,6 +848,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
         <div class="dr-info-row"><strong>Solicitante:</strong> AyiOperador Tramitador QA</div>
         <div class="dr-info-row"><strong>Prestador:</strong> CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</div>
         <div class="dr-info-row"><strong>Observaciones:</strong> prueba aud test</div>
+        <div class="dr-info-row"><strong>Recetas:</strong> 2 adjuntas por el gestor <a class="lnk" onclick="openReceta(43)">Ver recetas</a></div>
       </div>
 
       <div class="dr-list-title">Listado de insumos</div>
@@ -801,7 +858,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
         <div class="upload-icon">⬆</div>
         <div class="upload-hint">Subir o arrastrar archivo aquí.</div>
         <button class="btn btn-sm" onclick="simulateUpload()">Seleccionar orden médica firmada</button>
-        <div class="upload-req">* Campo obligatorio</div>
+        <div class="upload-req">* Campo obligatorio · una sola orden médica firmada por pedido</div>
         <div class="upload-success" id="upload-success">✅ orden_medica_firmada.pdf cargado correctamente</div>
       </div>
     </div>
@@ -814,6 +871,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
         <div class="dr-info-row"><strong>Solicitante:</strong> AyiOperador Tramitador QA</div>
         <div class="dr-info-row"><strong>Prestador:</strong> CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</div>
         <div class="dr-info-row"><strong>Observaciones:</strong> prueba aud test</div>
+        <div class="dr-info-row"><strong>Recetas:</strong> 2 adjuntas por el gestor <a class="lnk" onclick="openReceta(43)">Ver recetas</a></div>
       </div>
       <div class="confirm-box">
         <div class="confirm-title">Estás por confirmar:</div>
@@ -829,6 +887,16 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
   </div>
 </div>
 
+<!-- DIALOG: ARCHIVOS -->
+<div class="dialog-overlay" id="dialog-files" onclick="closeFiles()">
+  <div class="dialog" onclick="event.stopPropagation()">
+    <div class="dialog-title" id="files-title">Recetas médicas</div>
+    <div class="dialog-sep"></div>
+    <div class="dialog-body" id="files-body"></div>
+    <div class="dialog-ftr"><button class="btn btn-primary" onclick="closeFiles()">Cerrar</button></div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast">✅ Los insumos han sido procesados exitosamente</div>
 
@@ -837,6 +905,8 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  if(id==='s-home')updateHomeCounter();
+  if(id==='s-pend')renderPend();
   window.scrollTo(0,0);
 }
 
@@ -877,8 +947,8 @@ function updateGestionar(){
   });
 }
 function cancelarSeleccion(){
-  ['chk-apr-1','chk-rec-1','chk-apr-2','chk-rec-2'].forEach(id=>{document.getElementById(id).checked=false});
-  document.getElementById('btn-gestionar').disabled=true;
+  ['chk-apr-1','chk-rec-1','chk-apr-2','chk-rec-2'].forEach(id=>{const c=document.getElementById(id);if(c)c.checked=false});
+  const b=document.getElementById('btn-gestionar');if(b)b.disabled=true;
 }
 
 // ===== DRAWER =====
@@ -954,16 +1024,61 @@ function confirmProcess(){
   document.getElementById('aud-pag').textContent='0–0 de 0';
   // Reset checkboxes
   cancelarSeleccion();
+  // El pedido deja de estar pendiente
+  const i=PEND.findIndex(p=>p.num===43);if(i>=0)PEND.splice(i,1);
+  updateHomeCounter();
   // Show toast
   showToast();
 }
 
 // ===== TOAST =====
-function showToast(){
+function showToast(msg){
   const t=document.getElementById('toast');
+  t.textContent=msg||'✅ Los insumos han sido procesados exitosamente';
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),3500);
+  clearTimeout(showToast.t);
+  showToast.t=setTimeout(()=>t.classList.remove('show'),3500);
 }
+
+// ===== PENDIENTES DE GESTIÓN (card del Home + grilla) =====
+const PEND=[
+ {num:43,den:'999038',pac:'AUT LEVE B GUARDIA QA SENTINEL',fsol:'25/08/2026',solic:'AyiOperador Tramitador QA',centro:'CENTRO MEDICO NOGOYA SAN JUSTO [RKT]',area:'Compras',items:[{tipo:'I',cant:10,name:'JERINGAS'},{tipo:'M',cant:2,name:'DICLOFENAC'}]},
+ {num:44,den:'464014',pac:'Juan Carlos Testing',fsol:'25/08/2026',solic:'AyiOperador Tramitador QA',centro:'CENTRO MEDICO NOGOYA SAN JUSTO [RKT]',area:'Ortopedia',items:[{tipo:'I',cant:4,name:'GUANTES DE LATEX'}]},
+ {num:45,den:'464577',pac:'ELVIRA MONICA BARCAS',fsol:'24/08/2026',solic:'Maria Luisa Garay',centro:'CENTRO MEDICO NOGOYA SAN JUSTO [RKT]',area:'Compras',items:[{tipo:'M',cant:3,name:'IBUPROFENO'},{tipo:'I',cant:5,name:'GASAS X1000'}]}
+];
+const RECETAS={43:['receta_jeringas_43.pdf','receta_diclofenac_43.pdf'],44:['receta_44.pdf'],45:['receta_ibuprofeno_45.pdf','receta_gasas_45.pdf']};
+const PEXP=new Set();
+function updateHomeCounter(){document.getElementById('home-aut-im').textContent=PEND.length;}
+function renderPend(){
+  const tb=document.getElementById('pend-tbody');
+  if(!PEND.length){tb.innerHTML='<tr><td colspan="11" style="text-align:center;padding:30px;color:var(--muted);font-size:13px;font-style:italic">No hay pedidos pendientes de gestión.</td></tr>';document.getElementById('pend-pag').textContent='0–0 de 0';return;}
+  tb.innerHTML=PEND.map(p=>{
+    const open=PEXP.has(p.num);
+    const tipos=[...new Set(p.items.map(i=>i.tipo))].sort().map(t=>`<span class="badge badge-${t}">${t}</span>`).join(' ');
+    const sub=p.items.map(i=>`<tr><td><span class="badge badge-${i.tipo}">${i.tipo}</span></td><td>${i.cant}</td><td>${i.name}</td></tr>`).join('');
+    return `<tr class="data-row"><td><button class="chev-btn ${open?'open':''}" onclick="toggleExp('pexp${p.num}',this);togglePexp(${p.num})">▶</button></td>
+      <td style="font-weight:600">${p.num}</td><td>${p.den}</td><td>${p.pac}</td><td>${tipos}</td><td>${p.fsol}</td><td>${p.solic}</td><td>${p.centro}</td><td>${p.area}</td><td><span class="badge badge-sol">Solicitado</span></td>
+      <td><div class="dropdown"><button class="dots-btn" onclick="toggleDD('ddp${p.num}')">⋮</button><div class="dd-menu" id="ddp${p.num}"><div class="dd-item" onclick="irSiniestro(${p.num})">📂 Ir a autorizaciones del siniestro</div><div class="dd-item" onclick="openReceta(${p.num})">🩺 Ver receta médica</div></div></div></td></tr>
+      <tr class="exp-row ${open?'show':''}" id="pexp${p.num}"><td colspan="11"><div class="exp-inner"><table class="exp-sub"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th></tr></thead><tbody>${sub}</tbody></table></div></td></tr>`;
+  }).join('');
+  document.getElementById('pend-pag').textContent=`1–${PEND.length} de ${PEND.length}`;
+}
+function togglePexp(n){if(PEXP.has(n))PEXP.delete(n);else PEXP.add(n);}
+function irSiniestro(n){
+  document.querySelectorAll('.dd-menu.open').forEach(m=>m.classList.remove('open'));
+  if(n===43)go('s-insumos');
+  else showToast('ℹ️ En este prototipo el detalle del siniestro está disponible en el pedido #43');
+}
+
+// ===== RECETAS MÉDICAS (solo lectura) =====
+function openReceta(n){
+  document.querySelectorAll('.dd-menu.open').forEach(m=>m.classList.remove('open'));
+  const list=RECETAS[n]||[];
+  document.getElementById('files-title').textContent='Recetas médicas — Pedido #'+n;
+  document.getElementById('files-body').innerHTML=`<p style="margin-bottom:10px">Recetas que adjuntó el gestor de Crónicos e Internados al crear el pedido (${list.length}). Solo lectura.</p>`+list.map(r=>`<div class="file-row"><span style="color:#e53935">📄</span><span class="n">${r}</span><button class="btn btn-sm">👁 Ver</button></div>`).join('');
+  document.getElementById('dialog-files').classList.add('open');
+}
+function closeFiles(){document.getElementById('dialog-files').classList.remove('open');}
 </script>
 </body>
 </html>

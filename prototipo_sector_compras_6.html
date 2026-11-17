@@ -173,6 +173,32 @@ tr:last-child>td{border-bottom:none}
 .row{display:flex;align-items:center;gap:6px}
 .ml{margin-left:auto}
 hr.sep{border:none;border-top:1px solid var(--border);margin:10px 0}
+
+/* ===== v1.1 additions ===== */
+input[type=checkbox]{width:15px;height:15px;padding:0;accent-color:#00B8A9;cursor:pointer;flex-shrink:0}
+input[type=checkbox]:disabled{cursor:not-allowed;opacity:.45}
+.chk-lbl{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.pchip{display:inline-flex;align-items:center;gap:4px;background:var(--teal-l);border:1px solid var(--teal);color:#0f6e56;border-radius:4px;padding:2px 3px 2px 8px;font-size:11px;font-weight:500;max-width:260px}
+.pchip .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip .icb{padding:2px 5px;border-color:transparent;background:transparent}
+.pchip .icb:hover{background:var(--white);border-color:var(--teal)}
+.pend{color:#9ca3af;font-style:italic;font-size:11px}
+.sub-tbl tr.sel>td{background:#effaf8}
+.sub-acts .grow{flex:1}
+.sub-acts .btn[disabled]{cursor:not-allowed}
+.btn-sec{background:var(--white);border-color:var(--teal);color:var(--teal)}
+.btn-sec:hover{background:var(--teal-l)}
+.btn-sec:disabled{border-color:#d1d5db;color:#9ca3af;background:#f9fafb;cursor:not-allowed}
+.sel-note{font-size:11px;color:#0f6e56;background:var(--teal-l);border-radius:4px;padding:2px 8px}
+.item-list{border:1px solid var(--border);border-radius:var(--r);background:#f8fafc;margin-bottom:12px}
+.item-list .il{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #eef2f6;font-size:12px}
+.item-list .il:last-child{border-bottom:none}
+.lbl{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;display:block}
+.lbl .rq{color:var(--red)}
+.fhint{font-size:10px;color:var(--muted);margin-top:2px}
+.tab-badge{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--teal-l);color:#0f6e56;font-size:10px;font-weight:700;text-align:center}
+.arch-banner{margin:8px 12px 0;background:#f3f4f6;border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;font-size:11px;color:var(--muted)}
+.t1.solo{cursor:default}
 </style>
 </head>
 <body>
@@ -306,14 +332,14 @@ hr.sep{border:none;border-top:1px solid var(--border);margin:10px 0}
         <div class="f-actions"><button class="btn btn-out">Limpiar filtros</button><button class="btn btn-teal">Buscar</button></div>
       </div>
       <div class="tbl">
-        <div class="tbl-tabs"><div class="t1 act">Insumos</div><div class="t1">Medicación</div></div>
+        <div class="tbl-tabs"><div class="t1 solo act">Insumos y Medicación</div></div>
         <div style="padding:0 14px;border-bottom:1px solid var(--border)"><div class="tabs2"><div class="t2 act">Presupuestos pendiente de autorizar</div><div class="t2">Pendientes de entrega</div><div class="t2">Pendientes de remito</div><div class="t2">Gestionadas</div></div></div>
-        <div class="info-bar" style="margin:8px 12px">ℹ️ <span><strong>Actualización:</strong> Insumos y Medicación unificados. Badge <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> identifica cada ítem.</span></div>
+        <div class="info-bar" style="margin:8px 12px">ℹ️ <span><strong>Actualización:</strong> Un solo pedido con sus ítems de Insumos y Medicación. El badge <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> identifica cada ítem. Desde ⋮ se ve la orden médica firmada y las recetas del gestor.</span></div>
         <table>
           <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
           <tbody>
             <tr class="dr"><td><button class="chev" onclick="toggleExp('oE17',this)">▶</button></td><td><strong>17</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td><td>09001</td><td>Marcelo Fabian Mirol</td><td>22427146</td><td>09/12/2025</td><td>-</td><td>Alan Poleri</td><td>10/12/2025</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Maria Luisa Garay</td><td>Obs Sin Remito</td>
-            <td><div class="row"><button class="eye-btn">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('oddO17')">⋮</button><div class="ddm" id="oddO17"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div><div class="ddi-sep"></div><div class="ddi">📎 Adjuntar Presupuesto</div><div class="ddi off">📄 Ver Presupuestos</div><div class="ddi-sep"></div><div class="ddi off">📄 Ver Presupuesto Autorizado</div><div class="ddi off">🧾 Ver Remito</div></div></div></div></td></tr>
+            <td><div class="row"><button class="eye-btn" onclick="openOrden(17)">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('oddO17')">⋮</button><div class="ddm" id="oddO17"><div class="ddi" onclick="openOrden(17)">📄 Ver Orden Médica</div><div class="ddi" onclick="openReceta(17)">🩺 Ver Receta Médica</div><div class="ddi-sep"></div><div class="ddi">📄 Ver Presupuesto Autorizado</div><div class="ddi off">🧾 Ver Remito</div><div class="ddi">📎 Adjuntar Remito</div></div></div></div></td></tr>
             <tr class="exp-tr" id="oE17"><td class="exp-td" colspan="14"><table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th></tr></thead><tbody><tr><td><span class="badge bI">I</span></td><td>2</td><td>GUANTES DE LATEX</td></tr><tr><td><span class="badge bI">I</span></td><td>2</td><td>JERINGAS</td></tr><tr><td><span class="badge bM">M</span></td><td>2</td><td>GASAS</td></tr></tbody></table></td></tr>
           </tbody>
         </table>
@@ -342,110 +368,60 @@ hr.sep{border:none;border-top:1px solid var(--border);margin:10px 0}
     <main class="main">
       <div class="filters">
         <div class="fg5" style="margin-bottom:8px">
-          <div class="fl"><label>ID Pedido</label><input placeholder="Ingresar solo números"/></div>
-          <div class="fl"><label>DNI</label><div style="display:grid;grid-template-columns:42px 1fr;gap:3px"><select style="padding:4px 3px"><option>DNI</option></select><input placeholder="Solo números"/></div></div>
-          <div class="fl"><label>Nro. Denuncia</label><input placeholder="Ingresar"/></div>
-          <div class="fl"><label>Nombre y Apellido</label><input placeholder="Ingresar"/></div>
+          <div class="fl"><label>ID Pedido</label><input id="f-id" placeholder="Ingresar solo números"/></div>
+          <div class="fl"><label>DNI</label><div style="display:grid;grid-template-columns:42px 1fr;gap:3px"><select style="padding:4px 3px"><option>DNI</option></select><input id="f-dni" placeholder="Solo números"/></div></div>
+          <div class="fl"><label>Nro. Denuncia</label><input id="f-den" placeholder="Ingresar"/></div>
+          <div class="fl"><label>Nombre y Apellido</label><input id="f-nom" placeholder="Ingresar"/></div>
           <div class="fl"><label>Gestores</label><select><option>Seleccionar</option></select></div>
         </div>
         <div class="fg3"><div class="fl"><label>Clientes</label><select><option>Seleccionar</option></select></div><div class="fl"><label>Cuentas</label><select><option>Seleccionar</option></select></div><div class="fl"><label>Referentes</label><select><option>Seleccionar</option></select></div></div>
-        <div class="f-actions"><button class="btn btn-out">Limpiar filtros</button><button class="btn btn-teal">Buscar</button></div>
+        <div class="f-actions"><button class="btn btn-out" onclick="limpiarFiltros()">Limpiar filtros</button><button class="btn btn-teal" onclick="buscar()">Buscar</button></div>
       </div>
+
       <div class="tbl">
-        <div class="tbl-tabs"><div class="t1 act" id="t1I" onclick="st1('I')">Insumos</div><div class="t1" id="t1M" onclick="st1('M')">Medicación</div></div>
+        <div class="tbl-tabs"><div class="t1 solo act">Insumos y Medicación</div></div>
         <div style="padding:0 14px;border-bottom:1px solid var(--border)">
           <div class="tabs2">
-            <div class="t2 act" id="tab-pres" onclick="stab('pres')">Presupuestos pendiente de autorizar</div>
-            <div class="t2" id="tab-ent" onclick="stab('ent')">Pendientes de entrega</div>
-            <div class="t2" id="tab-rem" onclick="stab('rem')">Pendientes de remito</div>
-            <div class="t2" id="tab-gest" onclick="stab('gest')">Gestionadas</div>
+            <div class="t2 act" id="tab-pres" onclick="stab('pres')">Presupuestos pendiente de autorizar<span class="tab-badge" id="bd-pres">0</span></div>
+            <div class="t2" id="tab-ent" onclick="stab('ent')">Pendientes de entrega<span class="tab-badge" id="bd-ent">0</span></div>
+            <div class="t2" id="tab-rem" onclick="stab('rem')">Pendientes de remito<span class="tab-badge" id="bd-rem">0</span></div>
+            <div class="t2" id="tab-gest" onclick="stab('gest')">Gestionadas<span class="tab-badge" id="bd-gest">0</span></div>
           </div>
         </div>
-        <div class="info-bar" style="margin:8px 12px">ℹ️ <span><strong>Actualización:</strong> Insumos y Medicación unificados. Badge <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> identifica cada ítem. Cargá el presupuesto autorizado (⬆) por cada ítem antes de continuar.</span></div>
+        <div class="info-bar" style="margin:8px 12px" id="tab-info"></div>
 
-        <!-- TAB PRES -->
+        <!-- TAB 1 -->
         <div id="sec-pres">
           <table>
             <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
-            <tbody id="tbody-pres">
-              <tr class="dr" id="r43p"><td><button class="chev" onclick="toggleExp('e43p',this)">▶</button></td><td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td><td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td><td>25/08/2026</td><td>25/08/2026</td><td>Alan Poleri</td><td>-</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
-                <td><div class="row"><button class="eye-btn" onclick="openM('mOrden')">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('dd43p')">⋮</button><div class="ddm" id="dd43p">
-                  <div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div>
-                  <div class="ddi-sep"></div>
-                  <div class="ddi" onclick="openAdjPres()">📎 Adjuntar Presupuesto</div>
-                  <div class="ddi" id="ddi-ver-pres" onclick="openVerPres()">📄 Ver Presupuestos</div>
-                </div></div></div></td>
-              </tr>
-              <tr class="exp-tr" id="e43p">
-                <td class="exp-td" colspan="14">
-                  <table class="sub-tbl">
-                    <thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th style="min-width:150px;text-align:center">PRES. AUTORIZADO</th><th style="width:36px"></th></tr></thead>
-                    <tbody>
-                      <tr><td><span class="badge bI">I</span></td><td>10</td><td>JERINGAS</td>
-                        <td style="text-align:center"><div class="tipw"><button class="icb" id="pb0" onclick="openPA(0)">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado para JERINGAS</span></div></td>
-                        <td><button class="icb del" id="pd0" onclick="delPA(0)" style="display:none">🗑</button></td></tr>
-                      <tr><td><span class="badge bM">M</span></td><td>2</td><td>DICLOFENAC</td>
-                        <td style="text-align:center"><div class="tipw"><button class="icb" id="pb1" onclick="openPA(1)">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado para DICLOFENAC</span></div></td>
-                        <td><button class="icb del" id="pd1" onclick="delPA(1)" style="display:none">🗑</button></td></tr>
-                      <tr><td><span class="badge bI">I</span></td><td>5</td><td>GASAS X1000</td>
-                        <td style="text-align:center"><div class="tipw"><button class="icb" id="pb2" onclick="openPA(2)">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado para GASAS X1000</span></div></td>
-                        <td><button class="icb del" id="pd2" onclick="delPA(2)" style="display:none">🗑</button></td></tr>
-                    </tbody>
-                  </table>
-                  <div class="sub-acts">
-                    <span class="hint" id="pres-hint">Cargá el presupuesto autorizado de cada ítem para continuar</span>
-                    <button class="btn btn-teal" id="btn-aut" onclick="confirmarAut()" disabled>Confirmar autorizaciones →</button>
-                  </div>
-                </td>
-              </tr>
-              <tr class="dr" id="r41p"><td><button class="chev" onclick="toggleExp('e41p',this)">▶</button></td><td><strong>41</strong></td><td><span class="badge bI">I</span></td><td>IA999031</td><td>AUT SECUNDARIO QA SENTINEL</td><td>99903101</td><td>24/08/2026</td><td>24/08/2026</td><td>Alan Poleri</td><td>-</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>-</td>
-                <td><div class="row"><button class="eye-btn" onclick="openM('mOrden')">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('dd41p')">⋮</button><div class="ddm" id="dd41p">
-                  <div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div>
-                  <div class="ddi-sep"></div>
-                  <div class="ddi" onclick="openAdjPres()">📎 Adjuntar Presupuesto</div>
-                  <div class="ddi off">📄 Ver Presupuestos</div>
-                </div></div></div></td>
-              </tr>
-              <tr class="exp-tr" id="e41p"><td class="exp-td" colspan="14">
-                <table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th style="text-align:center">PRES. AUTORIZADO</th><th></th></tr></thead>
-                <tbody><tr><td><span class="badge bI">I</span></td><td>10</td><td>JERINGAS</td><td style="text-align:center"><div class="tipw"><button class="icb">⬆ Cargar</button><span class="tip">Cargar presupuesto autorizado</span></div></td><td></td></tr></tbody></table>
-                <div class="sub-acts"><span class="hint">Cargá el presupuesto autorizado de cada ítem para continuar</span><button class="btn btn-teal" disabled>Confirmar autorizaciones →</button></div>
-              </td></tr>
-            </tbody>
+            <tbody id="tb-pres"></tbody>
           </table>
-          <div class="pag"><select>10 ▾</select><span id="pag-p">1–2 de 2</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+          <div class="pag"><select>10 ▾</select><span id="pg-pres"></span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
         </div>
-
-        <!-- TAB ENT -->
+        <!-- TAB 2 -->
         <div id="sec-ent" style="display:none">
           <table>
             <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>FECHA AUTORIZACIÓN</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
-            <tbody id="tbody-ent"><tr><td colspan="15" class="empty">No hay pedidos pendientes de entrega.</td></tr></tbody>
+            <tbody id="tb-ent"></tbody>
           </table>
-          <div class="pag"><select>10 ▾</select><span id="pag-e">0–0 de 0</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+          <div class="pag"><select>10 ▾</select><span id="pg-ent"></span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
         </div>
-
-        <!-- TAB REM -->
+        <!-- TAB 3 -->
         <div id="sec-rem" style="display:none">
           <table>
-            <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUTORIZACIÓN</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
-            <tbody id="tbody-rem"><tr><td colspan="14" class="empty">No hay pedidos pendientes de remito.</td></tr></tbody>
+            <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>FECHA AUTORIZACIÓN</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
+            <tbody id="tb-rem"></tbody>
           </table>
-          <div class="pag"><select>10 ▾</select><span id="pag-r">0–0 de 0</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+          <div class="pag"><select>10 ▾</select><span id="pg-rem"></span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
         </div>
-
-        <!-- TAB GEST -->
+        <!-- TAB 4 -->
         <div id="sec-gest" style="display:none">
+          <div class="arch-banner" id="arch-banner">Los pedidos gestionados hace más de 1 mes dejan de mostrarse, pero aparecen al buscar con cualquiera de los filtros. Probá con el ID de pedido <strong>36</strong>.</div>
           <table>
             <thead><tr><th style="width:28px"></th><th>#PEDIDO</th><th>TIPO</th><th>DENUNCIA</th><th>PACIENTE</th><th>DOCUMENTO</th><th>FECHA SOLICITUD</th><th>FECHA AUDITORÍA</th><th>FECHA AUTORIZACIÓN</th><th>AUDITOR</th><th>FECHA ENTREGA</th><th>PRESTADOR</th><th>SOLICITANTE</th><th>OBSERVACIONES</th><th>ACCIONES</th></tr></thead>
-            <tbody id="tbody-gest">
-              <tr class="dr"><td><button class="chev" onclick="toggleExp('e39g',this)">▶</button></td><td><strong>39</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td><td>09001</td><td>Marcelo Fabian Mirol</td><td>22427146</td><td>22/06/2026</td><td>22/06/2026</td><td>24/08/2026</td><td>Desiree Romero</td><td>24/08/2026</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Maria Luisa Garay</td><td>-</td>
-                <td><div class="dd"><button class="dots-btn" onclick="toggleDD('dd39g')">⋮</button><div class="ddm" id="dd39g"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div></div></div></td></tr>
-              <tr class="exp-tr" id="e39g"><td class="exp-td" colspan="15"><table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th>REMITO</th></tr></thead>
-              <tbody><tr><td><span class="badge bI">I</span></td><td>10</td><td>JERINGAS</td><td><button class="icb">👁 Ver</button></td><td><button class="icb">👁 Ver</button></td></tr><tr><td><span class="badge bM">M</span></td><td>2</td><td>DICLOFENAC</td><td><button class="icb">👁 Ver</button></td><td><button class="icb">👁 Ver</button></td></tr><tr><td><span class="badge bI">I</span></td><td>5</td><td>GASAS X1000</td><td><button class="icb">👁 Ver</button></td><td><button class="icb">👁 Ver</button></td></tr></tbody></table></td></tr>
-            </tbody>
+            <tbody id="tb-gest"></tbody>
           </table>
-          <div class="pag"><select>10 ▾</select><span id="pag-g">1–1 de 1</span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
+          <div class="pag"><select>10 ▾</select><span id="pg-gest"></span><button class="pag-btn">◀◀</button><button class="pag-btn">◀</button><button class="pag-btn">▶</button><button class="pag-btn">▶▶</button></div>
         </div>
       </div>
     </main>
@@ -454,332 +430,393 @@ hr.sep{border:none;border-top:1px solid var(--border);margin:10px 0}
 
 <!-- MODAL: ORDEN MÉDICA -->
 <div class="mov" id="mOrden"><div class="modal" onclick="event.stopPropagation()">
-  <div class="m-hdr">Ver Orden Médica <button class="xbtn" onclick="closeM('mOrden')">×</button></div>
-  <div class="m-body"><p style="font-size:12px;color:var(--muted);margin-bottom:12px">Orden médica autorizada por el auditor al aprobar la solicitud.</p><div class="pi"><span class="pi-ic">📄</span><span class="pi-name">orden_medica_firmada_43.pdf</span><button class="icb">👁 Ver</button></div></div>
+  <div class="m-hdr"><span id="mOrden-t">Ver Orden Médica</span><button class="xbtn" onclick="closeM('mOrden')">×</button></div>
+  <div class="m-body" id="mOrden-b"></div>
   <div class="m-ftr"><button class="btn btn-teal" onclick="closeM('mOrden')">Cerrar</button></div>
 </div></div>
 
-<!-- MODAL: ADJUNTAR PRESUPUESTO COMÚN -->
-<div class="mov" id="mAdjPres"><div class="modal" onclick="event.stopPropagation()">
-  <div class="m-hdr">Carga de Presupuesto <button class="xbtn" onclick="closeM('mAdjPres')">×</button></div>
-  <div class="m-body">
-    <div class="upz"><div class="upz-ic">⬆</div><div class="upz-txt">Subir o arrastrar archivo aquí.</div><button class="btn btn-out" onclick="simUploadPComun()">Seleccionar archivo</button><div class="upz-req">* Requerido</div><div class="upz-ok" id="ap-ok">✅ presupuesto_cargado.pdf</div></div>
-  </div>
-  <div class="m-ftr"><button class="btn btn-out" onclick="closeM('mAdjPres')">Cerrar</button><button class="btn btn-teal" id="btn-aceptar-pc" onclick="aceptarPresComun()" disabled>Aceptar</button></div>
+<!-- MODAL: RECETA MÉDICA -->
+<div class="mov" id="mReceta"><div class="modal" onclick="event.stopPropagation()">
+  <div class="m-hdr"><span id="mReceta-t">Ver Receta Médica</span><button class="xbtn" onclick="closeM('mReceta')">×</button></div>
+  <div class="m-body" id="mReceta-b"></div>
+  <div class="m-ftr"><button class="btn btn-teal" onclick="closeM('mReceta')">Cerrar</button></div>
 </div></div>
 
-<!-- MODAL: VER PRESUPUESTOS COMUNES -->
+<!-- MODAL: VISTA DE ARCHIVO -->
+<div class="mov" id="mFile"><div class="modal" onclick="event.stopPropagation()" style="width:480px">
+  <div class="m-hdr"><span id="mFile-t">Vista previa</span><button class="xbtn" onclick="closeM('mFile')">×</button></div>
+  <div class="m-body"><div style="border:1px solid var(--border);border-radius:var(--r);background:#fafafa;padding:28px 16px;text-align:center"><div style="font-size:34px;color:var(--red)">📄</div><div id="mFile-n" style="font-size:12px;font-weight:600;margin-top:6px"></div><div style="font-size:11px;color:var(--muted);margin-top:4px">Vista previa del documento (prototipo)</div></div></div>
+  <div class="m-ftr"><button class="btn btn-teal" onclick="closeM('mFile')">Cerrar</button></div>
+</div></div>
+
+<!-- MODAL: HISTORIAL — CARGA DE PRESUPUESTO (opcional) -->
+<div class="mov" id="mAdjPres"><div class="modal" onclick="event.stopPropagation()">
+  <div class="m-hdr"><span>Carga de Presupuesto</span><button class="xbtn" onclick="closeM('mAdjPres')">×</button></div>
+  <div class="m-body">
+    <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Historial de cotizaciones de distintos proveedores. Es opcional y no reemplaza al presupuesto autorizado.</p>
+    <div class="upz"><div class="upz-ic">⬆</div><div class="upz-txt">Subir o arrastrar archivo aquí.</div><button class="btn btn-out" onclick="simUploadHist()">Seleccionar archivo</button><div class="upz-req">* Requerido</div><div class="upz-ok" id="ap-ok">✅ cotizacion.pdf</div></div>
+  </div>
+  <div class="m-ftr"><button class="btn btn-out" onclick="closeM('mAdjPres')">Cerrar</button><button class="btn btn-teal" id="btn-aceptar-pc" onclick="aceptarHist()" disabled>Aceptar</button></div>
+</div></div>
+
+<!-- MODAL: HISTORIAL — VER PRESUPUESTOS -->
 <div class="mov" id="mVerPres"><div class="modal" onclick="event.stopPropagation()">
-  <div class="m-hdr">Ver Presupuestos <button class="xbtn" onclick="closeM('mVerPres')">×</button></div>
+  <div class="m-hdr"><span>Ver Presupuestos</span><button class="xbtn" onclick="closeM('mVerPres')">×</button></div>
   <div class="m-body" id="ver-pres-list"></div>
   <div class="m-ftr"><button class="btn btn-teal" onclick="closeM('mVerPres')">Cerrar</button></div>
 </div></div>
 
-<!-- DRAWER: ADJUNTAR PRESUPUESTO AUTORIZADO (por ítem) -->
+<!-- MODAL: CONFIRMAR -->
+<div class="mov" id="mConfirm"><div class="modal" onclick="event.stopPropagation()" style="width:400px">
+  <div class="m-hdr"><span id="cf-t">Confirmar</span><button class="xbtn" onclick="closeM('mConfirm')">×</button></div>
+  <div class="m-body"><p id="cf-m" style="font-size:12px;color:var(--text);line-height:1.5"></p></div>
+  <div class="m-ftr"><button class="btn btn-out" onclick="closeM('mConfirm')">Cancelar</button><button class="btn btn-teal" id="cf-ok">Eliminar</button></div>
+</div></div>
+
+<!-- DRAWER: ADJUNTAR PRESUPUESTO AUTORIZADO -->
 <div class="ov" id="ov-pa" onclick="closeOV('ov-pa','drw-pa')"></div>
 <div class="drw" id="drw-pa">
   <div class="drw-hdr"><span class="drw-title">Adjuntar Presupuesto Autorizado</span><button class="xbtn" onclick="closeOV('ov-pa','drw-pa')">×</button></div>
   <div class="drw-body">
-    <div class="dr-info"><div style="font-size:11px;color:var(--muted)">Ítem seleccionado:</div><div style="font-size:13px;font-weight:600;margin-top:3px" id="pa-name">—</div></div>
+    <span class="lbl">Ítems a los que se asigna este presupuesto</span>
+    <div class="item-list" id="pa-items"></div>
+    <div class="fl" style="margin-bottom:12px">
+      <label class="lbl">Prestador <span class="rq">*</span></label>
+      <input id="pa-prestador" list="prestadores" placeholder="Nombre del prestador autorizado" oninput="checkPA()"/>
+      <datalist id="prestadores"><option value="Farmatech"><option value="Droguería Varadero"><option value="Farmacia Central"><option value="Centro Médico Nogoya San Justo"></datalist>
+      <div class="fhint">Se muestra junto a cada ítem para verlo sin abrir el PDF.</div>
+    </div>
+    <span class="lbl">Presupuesto autorizado (PDF) <span class="rq">*</span></span>
     <div class="upz"><div class="upz-ic">⬆</div><div class="upz-txt">Subir o arrastrar archivo aquí.</div><button class="btn btn-out" onclick="simUploadPA()">Seleccionar archivo</button><div class="upz-req">* Requerido</div><div class="upz-ok" id="pa-ok">✅ presupuesto_autorizado.pdf</div></div>
   </div>
   <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-pa','drw-pa')">Cancelar</button><button class="btn btn-teal" id="btn-save-pa" onclick="savePA()" disabled>Guardar presupuesto</button></div>
+</div>
+
+<!-- DRAWER: ADJUNTAR REMITO -->
+<div class="ov" id="ov-rm" onclick="closeOV('ov-rm','drw-rm')"></div>
+<div class="drw" id="drw-rm">
+  <div class="drw-hdr"><span class="drw-title">Adjuntar Remito</span><button class="xbtn" onclick="closeOV('ov-rm','drw-rm')">×</button></div>
+  <div class="drw-body">
+    <span class="lbl">Ítems que cubre este remito</span>
+    <div class="item-list" id="rm-items"></div>
+    <span class="lbl">Remito (PDF) <span class="rq">*</span></span>
+    <div class="upz"><div class="upz-ic">⬆</div><div class="upz-txt">Subir o arrastrar archivo aquí.</div><button class="btn btn-out" onclick="simUploadRM()">Seleccionar archivo</button><div class="upz-req">* Requerido</div><div class="upz-ok" id="rm-ok">✅ remito.pdf</div></div>
+  </div>
+  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-rm','drw-rm')">Cancelar</button><button class="btn btn-teal" id="btn-save-rm" onclick="saveRM()" disabled>Guardar remito</button></div>
 </div>
 
 <!-- DRAWER: GESTIONAR ENTREGA (sin remito, desde ⋮) -->
 <div class="ov" id="ov-ge" onclick="closeOV('ov-ge','drw-ge')"></div>
 <div class="drw" id="drw-ge">
   <div class="drw-hdr"><span class="drw-title">Gestionar Entrega</span><button class="xbtn" onclick="closeOV('ov-ge','drw-ge')">×</button></div>
-  <div class="drw-body">
-    <div class="dr-info"><div class="dr-info-title">Pedido: #43 <span class="badge bAUT">Autorizado</span></div><div class="dr-info-row"><strong>Solicitante:</strong> AyiOperador Tramitador QA</div><div class="dr-info-row"><strong>Fecha solicitud:</strong> 25/08/2026</div><div class="dr-info-row"><strong>Centro Médico:</strong> CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</div></div>
-    <div class="dr-section">Ítems aprobados:</div>
-    <div id="ge-items"></div>
-    <hr class="sep"/>
-    <div class="fl" style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;display:block">Fecha de entrega <span style="color:var(--red)">*</span></label><input type="date" id="ge-fecha" oninput="checkGE()" style="max-width:200px"/><div style="font-size:10px;color:var(--muted);margin-top:2px">Obligatoria para habilitar "Entregado"</div></div>
-    <div class="fl"><label style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px;display:block">Observaciones</label><textarea rows="2" placeholder="Ingrese la observación" style="resize:none"></textarea></div>
-    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:7px 10px;font-size:11px;color:#92400e;margin-top:10px">💡 Sin remito → pasa a <strong>Pendientes de remito</strong>.</div>
-  </div>
-  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-ge','drw-ge')">Cancelar</button><button class="btn btn-teal" id="btn-ent-ge" onclick="confirmEntSinRemito()" disabled>Entregado</button></div>
+  <div class="drw-body" id="ge-body"></div>
+  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-ge','drw-ge')">Cancelar</button><button class="btn btn-teal" id="btn-ent-ge" onclick="confirmEntrega('ge')" disabled>Entregado</button></div>
 </div>
 
-<!-- DRAWER: GESTIONAR ENTREGA CON REMITO (desde botón) -->
+<!-- DRAWER: GESTIONAR ENTREGA CON REMITO -->
 <div class="ov" id="ov-ger" onclick="closeOV('ov-ger','drw-ger')"></div>
 <div class="drw" id="drw-ger">
   <div class="drw-hdr"><span class="drw-title">Gestionar Entrega con Remito</span><button class="xbtn" onclick="closeOV('ov-ger','drw-ger')">×</button></div>
-  <div class="drw-body">
-    <div class="dr-info"><div class="dr-info-title">Pedido: #43 <span class="badge bAUT">Autorizado</span></div><div class="dr-info-row"><strong>Solicitante:</strong> AyiOperador Tramitador QA</div><div class="dr-info-row"><strong>Fecha solicitud:</strong> 25/08/2026</div><div class="dr-info-row"><strong>Centro Médico:</strong> CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</div></div>
-    <div class="fl" style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;display:block">Fecha de entrega <span style="color:var(--red)">*</span></label><input type="date" id="ger-fecha" oninput="checkGER()" style="max-width:200px"/></div>
-    <div class="fl" style="margin-bottom:12px"><label style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px;display:block">Observaciones</label><textarea rows="2" placeholder="Ingrese la observación" style="resize:none"></textarea></div>
-    <div class="dr-section">Ítems — Presupuesto y Remito:</div>
-    <div id="ger-items"></div>
-    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:7px 10px;font-size:11px;color:#92400e;margin-top:10px">💡 Todos los remitos → <strong>Gestionadas</strong>. Parcial → <strong>Pendientes de remito</strong>.</div>
-  </div>
-  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-ger','drw-ger')">Cancelar</button><button class="btn btn-teal" id="btn-ent-ger" onclick="confirmEntConRemito()" disabled>Entregado</button></div>
+  <div class="drw-body" id="ger-body"></div>
+  <div class="drw-ftr"><button class="btn btn-out" onclick="closeOV('ov-ger','drw-ger')">Cancelar</button><button class="btn btn-teal" id="btn-ent-ger" onclick="confirmEntrega('ger')" disabled>Entregado</button></div>
 </div>
 
 <div class="toast" id="toast"></div>
-
 <script>
-// STATE
-const S={
-  items:[
-    {tipo:'I',cant:10,name:'JERINGAS',pa:false,remito:false},
-    {tipo:'M',cant:2,name:'DICLOFENAC',pa:false,remito:false},
-    {tipo:'I',cant:5,name:'GASAS X1000',pa:false,remito:false},
-  ],
-  presComunes:[{name:'Insumo_Presupuesto_43_698bc.pdf'},{name:'Insumo_Presupuesto_43_98bb0.pdf'}],
-  currentPA:-1, paFileOK:false, adjPresFileOK:false,
-  fechaEnt:'',
-};
+/* ===== Utilidades ===== */
+const TODAY=(()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();})();
+const toDMY=v=>{if(!v)return TODAY;const [y,m,d]=v.split('-');return d+'/'+m+'/'+y;};
+const $=id=>document.getElementById(id);
+let UID=100;
 
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
-function toggleSB(id){document.getElementById(id).classList.toggle('open');}
+/* ===== Datos de ejemplo ===== */
+const P=[
+ {id:43,stage:'pres',den:'999038',pac:'AUT LEVE B GUARDIA QA SENTINEL',doc:'99903801',fsol:'25/08/2026',faud:'25/08/2026',faut:'',auditor:'Alan Poleri',fent:'-',prest:'Centro Medico Nogoya San Justo [Rkt]',solic:'Ayioperador Tramitador Qa',obs:'Prueba Aud Test',
+  orden:'orden_medica_firmada_43.pdf',recetas:['receta_jeringas_43.pdf','receta_diclofenac_43.pdf','receta_gasas_43.pdf'],
+  hist:[{name:'Insumo_Presupuesto_43_698bc.pdf'},{name:'Insumo_Presupuesto_43_98bb0.pdf'}],pres:[],rems:[],
+  items:[{tipo:'I',cant:10,name:'JERINGAS',pres:null,rem:null},{tipo:'M',cant:2,name:'DICLOFENAC',pres:null,rem:null},{tipo:'I',cant:5,name:'GASAS X1000',pres:null,rem:null}]},
+ {id:41,stage:'pres',den:'IA999031',pac:'AUT SECUNDARIO QA SENTINEL',doc:'99903101',fsol:'24/08/2026',faud:'24/08/2026',faut:'',auditor:'Alan Poleri',fent:'-',prest:'Centro Medico Nogoya San Justo [Rkt]',solic:'Ayioperador Tramitador Qa',obs:'',
+  orden:'orden_medica_firmada_41.pdf',recetas:['receta_jeringas_41.pdf'],hist:[],pres:[],rems:[],
+  items:[{tipo:'I',cant:10,name:'JERINGAS',pres:null,rem:null}]},
+ {id:39,stage:'gest',den:'09001',pac:'Marcelo Fabian Mirol',doc:'22427146',fsol:'22/06/2026',faud:'22/06/2026',faut:'24/08/2026',auditor:'Desiree Romero',fent:'24/08/2026',prest:'Centro Medico Nogoya San Justo [Rkt]',solic:'Maria Luisa Garay',obs:'',
+  orden:'orden_medica_firmada_39.pdf',recetas:['receta_39_a.pdf','receta_39_b.pdf'],hist:[],
+  pres:[{id:1,prestador:'Farmatech',file:'Presupuesto_39_Farmatech.pdf'},{id:2,prestador:'Droguería Varadero',file:'Presupuesto_39_Varadero.pdf'}],
+  rems:[{id:1,file:'Remito_39_1.pdf'},{id:2,file:'Remito_39_2.pdf'}],
+  items:[{tipo:'I',cant:10,name:'JERINGAS',pres:1,rem:1},{tipo:'M',cant:2,name:'DICLOFENAC',pres:1,rem:1},{tipo:'I',cant:5,name:'GASAS X1000',pres:2,rem:2}]},
+ {id:36,stage:'gest',archived:true,den:'464014',pac:'Juan Carlos Testing',doc:'30123456',fsol:'20/09/2026',faud:'21/09/2026',faut:'22/09/2026',auditor:'Desiree Romero',fent:'25/09/2026',prest:'Centro Medico Nogoya San Justo [Rkt]',solic:'Maria Luisa Garay',obs:'',
+  orden:'orden_medica_firmada_36.pdf',recetas:['receta_36.pdf'],hist:[],
+  pres:[{id:1,prestador:'Farmacia Central',file:'Presupuesto_36_FarmaciaCentral.pdf'}],rems:[{id:1,file:'Remito_36_1.pdf'}],
+  items:[{tipo:'I',cant:4,name:'GUANTES DE LATEX',pres:1,rem:1},{tipo:'M',cant:3,name:'IBUPROFENO',pres:1,rem:1}]}
+];
+const S={exp:new Set(['pres-43']),sel:{},filt:{id:'',dni:'',den:'',nom:''},tab:'pres',ctx:{}};
+const gp=id=>P.find(p=>p.id===id);
+const selOf=(id,tab)=>S.sel[id+'|'+tab]||(S.sel[id+'|'+tab]=new Set());
+
+/* ===== Navegación y UI general ===== */
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');if(id==='sH')refreshHome();window.scrollTo(0,0);}
+function toggleSB(id){$(id).classList.toggle('open');}
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.ddm.open').forEach(m=>m.classList.remove('open'));});
-function toggleDD(id){const m=document.getElementById(id);document.querySelectorAll('.ddm.open').forEach(x=>{if(x.id!==id)x.classList.remove('open');});m.classList.toggle('open');}
-function toggleExp(id,btn){document.getElementById(id).classList.toggle('show');btn.classList.toggle('open');}
-function stab(t){['pres','ent','rem','gest'].forEach(x=>{document.getElementById('tab-'+x).classList.toggle('act',x===t);document.getElementById('sec-'+x).style.display=x===t?'':'none';});}
-function st1(t){document.getElementById('t1I').classList.toggle('act',t==='I');document.getElementById('t1M').classList.toggle('act',t==='M');}
-
-// MODALS
-function openM(id){document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));document.getElementById(id).classList.add('open');}
-function closeM(id){document.getElementById(id).classList.remove('open');}
+function toggleDD(id){const m=$(id);document.querySelectorAll('.ddm.open').forEach(x=>{if(x.id!==id)x.classList.remove('open');});m.classList.toggle('open');}
+function openM(id){document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));$(id).classList.add('open');}
+function closeM(id){$(id).classList.remove('open');}
 document.querySelectorAll('.mov').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+function openOV(ov,dr){$(ov).classList.add('open');$(dr).classList.add('open');}
+function closeOV(ov,dr){$(ov).classList.remove('open');$(dr).classList.remove('open');}
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>t.classList.remove('show'),3800);}
+function toggleExp(key,btn){if(S.exp.has(key))S.exp.delete(key);else S.exp.add(key);$('exp-'+key).classList.toggle('show');btn.classList.toggle('open');}
+const INFO={
+ pres:'<strong>Presupuesto autorizado:</strong> tildá uno o más ítems y adjuntá su presupuesto (prestador + PDF). Con todos los ítems cubiertos se habilita <strong>Gestionar entrega</strong>.',
+ ent:'<strong>Entrega:</strong> el remito es opcional. Podés cargar remitos para algunos ítems y usar <strong>Gestionar entrega con remito</strong>, o entregar sin remito desde el menú ⋮.',
+ rem:'<strong>Pendientes de remito:</strong> tildá los ítems y adjuntá el remito. Cuando todos los ítems tienen remito, el pedido pasa a Gestionadas.',
+ gest:'<strong>Solo lectura:</strong> consultá el prestador, el presupuesto y el remito de cada ítem.'
+};
+function stab(t){S.tab=t;['pres','ent','rem','gest'].forEach(x=>{$('tab-'+x).classList.toggle('act',x===t);$('sec-'+x).style.display=x===t?'':'none';});$('tab-info').innerHTML='ℹ️ <span>'+INFO[t]+'</span>';}
 
-// OVERLAYS
-function openOV(ov,dr){document.getElementById(ov).classList.add('open');document.getElementById(dr).classList.add('open');}
-function closeOV(ov,dr){document.getElementById(ov).classList.remove('open');document.getElementById(dr).classList.remove('open');}
-
-// ADJUNTAR PRESUPUESTO COMÚN
-function openAdjPres(){
-  S.adjPresFileOK=false;
-  document.getElementById('ap-ok').classList.remove('show');
-  document.getElementById('btn-aceptar-pc').disabled=true;
-  document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));
-  openM('mAdjPres');
-}
-function simUploadPComun(){S.adjPresFileOK=true;document.getElementById('ap-ok').classList.add('show');document.getElementById('btn-aceptar-pc').disabled=false;}
-function aceptarPresComun(){
-  S.presComunes.push({name:'Insumo_Presupuesto_43_nuevo_'+Date.now()+'.pdf'});
-  closeM('mAdjPres');
-  // Enable ver presupuestos en ambos dropdowns
-  ['dd43p','dd41p'].forEach(id=>{const el=document.getElementById(id);if(el){const items=el.querySelectorAll('.ddi');items.forEach(d=>{if(d.textContent.includes('Ver Presupuestos'))d.classList.remove('off');});}});
-  showToast('✅ Presupuesto cargado correctamente');
+/* ===== Home ===== */
+function refreshHome(){
+  const live=P.filter(p=>!p.archived);
+  $('home-rem').textContent=live.filter(p=>p.stage==='rem').length;
+  $('home-ins').textContent=live.filter(p=>p.stage==='pres'||p.stage==='ent').length;
 }
 
-// VER PRESUPUESTOS
-function openVerPres(){
-  document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));
-  document.getElementById('ver-pres-list').innerHTML=S.presComunes.map((p,i)=>`
-    <div class="pi"><span class="pi-ic">📄</span><span class="pi-name">${p.name}</span>
-    <button class="icb">👁</button>
-    <button class="icb del" onclick="S.presComunes.splice(${i},1);openVerPres()">🗑</button></div>`).join('');
+/* ===== Piezas de interfaz ===== */
+const tipoB=t=>`<span class="badge b${t}">${t}</span>`;
+const tiposB=p=>[...new Set(p.items.map(i=>i.tipo))].sort().map(tipoB).join(' ');
+const eyeB=(name)=>`<button class="icb" title="Ver" onclick="openFile('${name}')">👁</button>`;
+function presChip(p,it,canDel){
+  const pr=p.pres.find(x=>x.id===it.pres);
+  return `<span class="pchip"><span class="pn" title="${pr.prestador}">✓ ${pr.prestador}</span>${eyeB(pr.file)}${canDel?`<button class="icb del" title="Eliminar" onclick="askDelPres(${p.id},${pr.id})">🗑</button>`:''}</span>`;
+}
+function remChip(p,it,canDel,tab){
+  const r=p.rems.find(x=>x.id===it.rem);
+  return `<span class="pchip"><span class="pn">✓ Remito</span>${eyeB(r.file)}${canDel?`<button class="icb del" title="Eliminar" onclick="askDelRem(${p.id},${r.id})">🗑</button>`:''}</span>`;
+}
+function menuFor(p,tab){
+  let m=`<div class="ddi" onclick="openOrden(${p.id})">📄 Ver Orden Médica</div><div class="ddi" onclick="openReceta(${p.id})">🩺 Ver Receta Médica</div>`;
+  if(tab==='pres'){const h=p.hist.length;m+=`<div class="ddi-sep"></div><div class="ddi" onclick="openAdjPres(${p.id})">📎 Adjuntar Presupuesto</div><div class="ddi ${h?'':'off'}" ${h?`onclick="openVerPres(${p.id})"`:''}>📄 Ver Presupuestos</div>`;}
+  if(tab==='ent'){const ok=p.items.every(i=>i.pres!=null);m+=`<div class="ddi-sep"></div><div class="ddi ${ok?'':'off'}" ${ok?`onclick="openGE(${p.id})"`:'title="Todos los ítems deben tener presupuesto autorizado"'}>🚚 Gestionar Entrega</div>`;}
+  return m;
+}
+function selHead(p,tab,eligible){
+  const sel=selOf(p.id,tab),all=eligible.length>0&&eligible.every(i=>sel.has(i));
+  return `<th style="width:78px"><label class="chk-lbl" title="Seleccionar todos"><input type="checkbox" ${all?'checked':''} ${eligible.length?'':'disabled'} onchange="toggleAll(${p.id},'${tab}',this.checked)"/>Todos</label></th>`;
+}
+function selCell(p,tab,i,ok){
+  const sel=selOf(p.id,tab);
+  return `<td><input type="checkbox" ${sel.has(i)?'checked':''} ${ok?'':'disabled'} onchange="toggleSel(${p.id},'${tab}',${i},this.checked)"/></td>`;
+}
+function selNote(p,tab){const n=selOf(p.id,tab).size;return n?`<span class="sel-note">${n} seleccionado${n>1?'s':''}</span>`:'';}
+
+/* ===== Desplegables por pestaña ===== */
+function subPres(p){
+  const free=p.items.map((it,i)=>it.pres==null?i:-1).filter(i=>i>=0);
+  const have=p.items.length-free.length,all=free.length===0;
+  const rows=p.items.map((it,i)=>`<tr class="${selOf(p.id,'pres').has(i)?'sel':''}">${selCell(p,'pres',i,it.pres==null)}<td>${tipoB(it.tipo)}</td><td>${it.cant}</td><td>${it.name}</td><td>${it.pres==null?'<span class="pend">Sin presupuesto</span>':presChip(p,it,true)}</td></tr>`).join('');
+  const nSel=selOf(p.id,'pres').size;
+  return `<table class="sub-tbl"><thead><tr>${selHead(p,'pres',free)}<th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRESUPUESTO AUTORIZADO</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="sub-acts"><span class="hint ${all?'ok':''}">${all?'✅ Todos los ítems tienen presupuesto autorizado.':`${have} de ${p.items.length} ítems con presupuesto. Tildá ítems para asignarles uno.`}</span>${selNote(p,'pres')}<span class="grow"></span>
+  <button class="btn btn-sec" onclick="openPA(${p.id})" ${nSel?'':'disabled'}>⬆ Adjuntar presupuesto autorizado</button>
+  <button class="btn btn-teal" onclick="gestionarEntrega(${p.id})" ${all?'':'disabled'}>Gestionar entrega</button></div>`;
+}
+function subEnt(p){
+  const freeR=p.items.map((it,i)=>it.rem==null?i:-1).filter(i=>i>=0);
+  const allPres=p.items.every(i=>i.pres!=null),haveR=p.items.length-freeR.length;
+  const rows=p.items.map((it,i)=>`<tr class="${selOf(p.id,'ent').has(i)?'sel':''}">${selCell(p,'ent',i,it.rem==null)}<td>${tipoB(it.tipo)}</td><td>${it.cant}</td><td>${it.name}</td>
+   <td>${it.pres!=null?presChip(p,it,true):`<span class="pend">Sin presupuesto</span> <button class="icb" onclick="openPA(${p.id},[${i}])">⬆ Cargar</button>`}</td>
+   <td>${it.rem!=null?remChip(p,it,true):'<span class="pend">—</span>'}</td></tr>`).join('');
+  const hint=!allPres?'⚠ Falta presupuesto autorizado en algún ítem: cargalo para poder entregar.':(haveR?`${haveR} de ${p.items.length} ítems con remito.`:'El remito es opcional: tildá ítems y adjuntalo, o entregá sin remito desde ⋮.');
+  const nSel=selOf(p.id,'ent').size;
+  return `<table class="sub-tbl"><thead><tr>${selHead(p,'ent',freeR)}<th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRESUPUESTO AUTORIZADO</th><th>REMITO</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="sub-acts"><span class="hint ${!allPres?'':(haveR?'ok':'')}">${hint}</span>${selNote(p,'ent')}<span class="grow"></span>
+  <button class="btn btn-sec" onclick="openRM(${p.id},'ent')" ${nSel?'':'disabled'}>📎 Adjuntar remito</button>
+  <button class="btn btn-teal" onclick="openGER(${p.id})" ${(p.rems.length&&allPres)?'':'disabled'}>Gestionar entrega con remito</button></div>`;
+}
+function subRem(p){
+  const freeR=p.items.map((it,i)=>it.rem==null?i:-1).filter(i=>i>=0),haveR=p.items.length-freeR.length;
+  const rows=p.items.map((it,i)=>`<tr class="${selOf(p.id,'rem').has(i)?'sel':''}">${selCell(p,'rem',i,it.rem==null)}<td>${tipoB(it.tipo)}</td><td>${it.cant}</td><td>${it.name}</td>
+   <td>${presChip(p,it,false)}</td><td>${it.rem!=null?remChip(p,it,true):'<span class="pend">Pendiente</span>'}</td></tr>`).join('');
+  const nSel=selOf(p.id,'rem').size;
+  return `<table class="sub-tbl"><thead><tr>${selHead(p,'rem',freeR)}<th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRESUPUESTO AUTORIZADO</th><th>REMITO</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="sub-acts"><span class="hint">${haveR} de ${p.items.length} ítems con remito. Al cubrir todos, el pedido pasa a Gestionadas.</span>${selNote(p,'rem')}<span class="grow"></span>
+  <button class="btn btn-teal" onclick="openRM(${p.id},'rem')" ${nSel?'':'disabled'}>📎 Adjuntar remito</button></div>`;
+}
+function subGest(p){
+  const rows=p.items.map(it=>{const pr=p.pres.find(x=>x.id===it.pres),r=p.rems.find(x=>x.id===it.rem);
+    return `<tr><td>${tipoB(it.tipo)}</td><td>${it.cant}</td><td>${it.name}</td><td>${pr?pr.prestador:'-'}</td><td>${pr?eyeB(pr.file):'-'}</td><td>${r?eyeB(r.file):'-'}</td></tr>`;}).join('');
+  return `<table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRESTADOR</th><th>PRESUPUESTO AUTORIZADO</th><th>REMITO</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+const SUB={pres:subPres,ent:subEnt,rem:subRem,gest:subGest};
+
+/* ===== Filas y render ===== */
+function mainRow(p,tab){
+  const key=tab+'-'+p.id,open=S.exp.has(key),cols=tab==='pres'?14:15;
+  const fa=tab==='pres'?'':`<td>${p.faut||'-'}</td>`;
+  return `<tr class="dr"><td><button class="chev ${open?'open':''}" onclick="toggleExp('${key}',this)">▶</button></td><td><strong>${p.id}</strong></td><td>${tiposB(p)}</td><td>${p.den}</td><td>${p.pac}</td><td>${p.doc}</td><td>${p.fsol}</td><td>${p.faud}</td>${fa}<td>${p.auditor}</td><td>${p.fent||'-'}</td><td>${p.prest}</td><td>${p.solic}</td><td>${p.obs||'-'}</td>
+  <td><div class="row"><button class="eye-btn" title="Ver orden médica" onclick="openOrden(${p.id})">👁</button><div class="dd"><button class="dots-btn" onclick="toggleDD('dd-${key}')">⋮</button><div class="ddm" id="dd-${key}">${menuFor(p,tab)}</div></div></div></td></tr>
+  <tr class="exp-tr ${open?'show':''}" id="exp-${key}"><td class="exp-td" colspan="${cols}">${SUB[tab](p)}</td></tr>`;
+}
+const EMPTY={pres:'No hay pedidos pendientes de autorizar.',ent:'No hay pedidos pendientes de entrega.',rem:'No hay pedidos pendientes de remito.',gest:'No hay pedidos gestionados para mostrar.'};
+function visible(tab){
+  const f=S.filt,active=Object.values(f).some(v=>v.trim());
+  const m=(v,x)=>!v.trim()||String(x).toLowerCase().includes(v.trim().toLowerCase());
+  return P.filter(p=>p.stage===tab&&(!p.archived||active)&&(!active||(m(f.id,p.id)&&m(f.dni,p.doc)&&m(f.den,p.den)&&m(f.nom,p.pac))));
+}
+function renderAll(){
+  ['pres','ent','rem','gest'].forEach(tab=>{
+    const list=visible(tab),cols=tab==='pres'?14:15;
+    $('tb-'+tab).innerHTML=list.length?list.map(p=>mainRow(p,tab)).join(''):`<tr><td colspan="${cols}" class="empty">${EMPTY[tab]}</td></tr>`;
+    $('pg-'+tab).textContent=list.length?`1–${list.length} de ${list.length}`:'0–0 de 0';
+    $('bd-'+tab).textContent=list.length;
+  });
+  refreshHome();
+}
+
+/* ===== Selección con checks ===== */
+function toggleSel(pid,tab,i,on){const s=selOf(pid,tab);if(on)s.add(i);else s.delete(i);renderAll();}
+function toggleAll(pid,tab,on){
+  const p=gp(pid),s=selOf(pid,tab);s.clear();
+  if(on)p.items.forEach((it,i)=>{const free=tab==='pres'?it.pres==null:it.rem==null;if(free)s.add(i);});
+  renderAll();
+}
+
+/* ===== Filtros ===== */
+function buscar(){
+  S.filt={id:$('f-id').value,dni:$('f-dni').value,den:$('f-den').value,nom:$('f-nom').value};
+  renderAll();
+  const arch=visible('gest').find(p=>p.archived);
+  if(arch){stab('gest');showToast('🔎 El pedido #'+arch.id+' tiene más de 1 mes y se encontró por el filtro');}
+}
+function limpiarFiltros(){['f-id','f-dni','f-den','f-nom'].forEach(i=>$(i).value='');S.filt={id:'',dni:'',den:'',nom:''};renderAll();}
+
+/* ===== Modales de consulta ===== */
+function fileRow(name){return `<div class="pi"><span class="pi-ic">📄</span><span class="pi-name">${name}</span>${eyeB(name)}</div>`;}
+function openFile(name){$('mFile-t').textContent='Vista previa';$('mFile-n').textContent=name;openM('mFile');}
+function openOrden(pid){
+  const p=gp(pid),name=p?p.orden:`orden_medica_firmada_${pid}.pdf`;
+  $('mOrden-t').textContent='Ver Orden Médica — Pedido #'+pid;
+  $('mOrden-b').innerHTML=`<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Orden médica firmada y sellada que cargó Auditoría Médica al procesar el pedido.</p>${fileRow(name)}`;
+  openM('mOrden');
+}
+function openReceta(pid){
+  const p=gp(pid),list=p?p.recetas:[`receta_${pid}.pdf`];
+  $('mReceta-t').textContent='Ver Receta Médica — Pedido #'+pid;
+  $('mReceta-b').innerHTML=`<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Recetas que adjuntó el gestor de Crónicos e Internados al crear el pedido (${list.length}).</p>${list.map(fileRow).join('')}`;
+  openM('mReceta');
+}
+
+/* ===== Historial de presupuestos (opcional) ===== */
+function openAdjPres(pid){
+  S.ctx={kind:'hist',pid,file:false};
+  $('ap-ok').classList.remove('show');$('btn-aceptar-pc').disabled=true;openM('mAdjPres');
+}
+function simUploadHist(){S.ctx.file=true;$('ap-ok').classList.add('show');$('btn-aceptar-pc').disabled=false;}
+function aceptarHist(){
+  const p=gp(S.ctx.pid);p.hist.push({name:`Insumo_Presupuesto_${p.id}_${++UID}.pdf`});
+  closeM('mAdjPres');renderAll();showToast('✅ Presupuesto cargado en el historial del pedido #'+p.id);
+}
+function openVerPres(pid){
+  const p=gp(pid);
+  $('ver-pres-list').innerHTML=p.hist.length?p.hist.map((h,i)=>`<div class="pi"><span class="pi-ic">📄</span><span class="pi-name">${h.name}</span>${eyeB(h.name)}<button class="icb del" title="Eliminar" onclick="delHist(${pid},${i})">🗑</button></div>`).join(''):'<div class="empty">No hay presupuestos cargados.</div>';
   openM('mVerPres');
 }
+function delHist(pid,i){gp(pid).hist.splice(i,1);openVerPres(pid);renderAll();}
 
-// ADJUNTAR PRESUPUESTO AUTORIZADO POR ÍTEM
-function openPA(idx){
-  S.currentPA=idx; S.paFileOK=false;
-  const names=['JERINGAS','DICLOFENAC','GASAS X1000'];
-  document.getElementById('pa-name').textContent=(S.items[idx].tipo==='I'?'Insumo: ':'Medicación: ')+S.items[idx].cant+' '+names[idx];
-  document.getElementById('pa-ok').classList.remove('show');
-  document.getElementById('btn-save-pa').disabled=true;
-  openOV('ov-pa','drw-pa');
+/* ===== Presupuesto autorizado (por ítems tildados) ===== */
+function itemRows(p,list){return list.map(i=>`<div class="il">${tipoB(p.items[i].tipo)}<span><strong>${p.items[i].cant}</strong> ${p.items[i].name}</span></div>`).join('');}
+function openPA(pid,items){
+  const p=gp(pid),list=items||[...selOf(pid,'pres')];if(!list.length)return;
+  S.ctx={kind:'pa',pid,items:list,file:false};
+  $('pa-items').innerHTML=itemRows(p,list);$('pa-prestador').value='';
+  $('pa-ok').classList.remove('show');$('btn-save-pa').disabled=true;openOV('ov-pa','drw-pa');
 }
-function simUploadPA(){S.paFileOK=true;document.getElementById('pa-ok').classList.add('show');document.getElementById('btn-save-pa').disabled=false;}
+function simUploadPA(){S.ctx.file=true;$('pa-ok').classList.add('show');checkPA();}
+function checkPA(){$('btn-save-pa').disabled=!(S.ctx.file&&$('pa-prestador').value.trim());}
 function savePA(){
-  const idx=S.currentPA;
-  S.items[idx].pa=true;
-  const btn=document.getElementById('pb'+idx);
-  btn.innerHTML='✓ Cargado'; btn.classList.add('ok'); btn.onclick=null;
-  document.getElementById('pd'+idx).style.display='inline-flex';
-  closeOV('ov-pa','drw-pa');
-  checkAllPA();
-  showToast('✅ Presupuesto autorizado cargado para '+S.items[idx].name);
+  const c=S.ctx,p=gp(c.pid),prest=$('pa-prestador').value.trim(),id=++UID;
+  p.pres.push({id,prestador:prest,file:`Presupuesto_${p.id}_${prest.replace(/\s+/g,'_')}.pdf`});
+  c.items.forEach(i=>p.items[i].pres=id);
+  selOf(p.id,'pres').clear();
+  closeOV('ov-pa','drw-pa');renderAll();
+  showToast(`✅ Presupuesto de ${prest} asignado a ${c.items.length} ítem${c.items.length>1?'s':''}`);
 }
-function delPA(idx){
-  S.items[idx].pa=false;
-  const btn=document.getElementById('pb'+idx);
-  btn.innerHTML='⬆ Cargar'; btn.classList.remove('ok');
-  btn.onclick=()=>openPA(idx);
-  document.getElementById('pd'+idx).style.display='none';
-  checkAllPA();
+function askConfirm(title,msg,fn){
+  $('cf-t').textContent=title;$('cf-m').innerHTML=msg;
+  $('cf-ok').onclick=()=>{closeM('mConfirm');fn();};openM('mConfirm');
 }
-function checkAllPA(){
-  const all=S.items.every(i=>i.pa);
-  const btn=document.getElementById('btn-aut');
-  btn.disabled=!all;
-  const hint=document.getElementById('pres-hint');
-  hint.textContent=all?'✅ Todos los presupuestos cargados — podés confirmar las autorizaciones':'Cargá el presupuesto autorizado de cada ítem para continuar';
-  hint.className=all?'hint ok':'hint';
+function askDelPres(pid,presId){
+  const p=gp(pid),pr=p.pres.find(x=>x.id===presId),n=p.items.filter(i=>i.pres===presId).length;
+  askConfirm('Eliminar presupuesto',`Se eliminará el presupuesto de <strong>${pr.prestador}</strong>. Sus ${n} ítem${n>1?'s':''} quedarán sin presupuesto y habrá que asignarles otro.`,()=>{
+    p.pres=p.pres.filter(x=>x.id!==presId);p.items.forEach(i=>{if(i.pres===presId)i.pres=null;});
+    renderAll();showToast(`🗑 Presupuesto eliminado: ${n} ítem${n>1?'s quedaron libres':' quedó libre'}`);
+  });
 }
-
-// CONFIRMAR AUTORIZACIONES → MOVER A ENTREGA
-function confirmarAut(){
-  document.getElementById('r43p').remove();
-  document.getElementById('e43p').remove();
-  document.getElementById('pag-p').textContent='1–1 de 1';
-  buildEntTab();
-  stab('ent');
-  showToast('✅ Pedido #43 movido a Pendientes de entrega');
-}
-function buildEntTab(){
-  document.getElementById('tbody-ent').innerHTML=`
-    <tr class="dr" id="r43e"><td><button class="chev" onclick="toggleExp('e43e',this)">▶</button></td>
-    <td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td>
-    <td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td>
-    <td>25/08/2026</td><td>25/08/2026</td><td>26/08/2026</td><td>Alan Poleri</td><td>-</td>
-    <td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
-    <td><div class="row"><button class="eye-btn" onclick="openM('mOrden')">👁</button>
-    <div class="dd"><button class="dots-btn" onclick="toggleDD('dd43e')">⋮</button><div class="ddm" id="dd43e">
-      <div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div>
-      <div class="ddi" id="ddi-ge" onclick="openGE()">🚚 Gestionar Entrega</div>
-    </div></div></div></td></tr>
-    <tr class="exp-tr" id="e43e"><td class="exp-td" colspan="15">
-      <table class="sub-tbl">
-        <thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th style="width:36px">🗑</th><th>REMITO</th><th style="width:36px">🗑</th></tr></thead>
-        <tbody id="ent-tbody"></tbody>
-      </table>
-      <div class="sub-acts">
-        <span class="hint" id="ent-hint">Cargá al menos 1 remito para habilitar la gestión de entrega con remito</span>
-        <button class="btn btn-teal" id="btn-ger" onclick="openGER()" disabled>Gestionar entrega con remito</button>
-      </div>
-    </td></tr>`;
-  document.getElementById('pag-e').textContent='1–1 de 1';
-  renderEntItems();
-}
-function renderEntItems(){
-  const tb=document.getElementById('ent-tbody');
-  if(!tb)return;
-  tb.innerHTML=S.items.map((it,i)=>`
-    <tr>
-      <td><span class="badge b${it.tipo}">${it.tipo}</span></td><td>${it.cant}</td><td>${it.name}</td>
-      <td><button class="icb ok">✓ Ver pres.</button></td>
-      <td>—</td>
-      <td>${it.remito?`<button class="icb ok">✓ remito</button>`:`<button class="icb" onclick="uploadRem(${i})">📎 Adjuntar</button>`}</td>
-      <td>${it.remito?`<button class="icb del" onclick="delRem(${i})">🗑</button>`:'—'}</td>
-    </tr>`).join('');
-  const any=S.items.some(i=>i.remito);
-  const btn=document.getElementById('btn-ger');
-  if(btn){btn.disabled=!any;const h=document.getElementById('ent-hint');if(h){h.textContent=any?'✅ Podés gestionar la entrega con remito':'Cargá al menos 1 remito para habilitar la gestión de entrega con remito';h.className=any?'hint ok':'hint';}}
-}
-function uploadRem(idx){S.items[idx].remito=true;renderEntItems();showToast('✅ Remito cargado para '+S.items[idx].name);}
-function delRem(idx){S.items[idx].remito=false;renderEntItems();}
-
-// GESTIONAR ENTREGA SIN REMITO
-function openGE(){
-  document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));
-  document.getElementById('ge-fecha').value='';
-  document.getElementById('btn-ent-ge').disabled=true;
-  document.getElementById('ge-items').innerHTML=S.items.map(it=>`
-    <div class="dr-item">
-      <div class="dr-item-top"><span class="badge b${it.tipo}">${it.tipo}</span><span style="font-size:12px;font-weight:500">${it.cant} ${it.name}</span><span class="badge bAPR" style="margin-left:auto">Aprobado</span></div>
-      <div class="dr-item-row"><span style="font-size:11px;color:var(--muted)">Presupuesto:</span><button class="icb ok">✓ Ver presupuesto</button></div>
-    </div>`).join('');
-  openOV('ov-ge','drw-ge');
-}
-function checkGE(){document.getElementById('btn-ent-ge').disabled=!document.getElementById('ge-fecha').value;}
-function confirmEntSinRemito(){
-  S.fechaEnt=document.getElementById('ge-fecha').value;
-  closeOV('ov-ge','drw-ge');
-  moverARemito();
+function askDelRem(pid,remId){
+  const p=gp(pid),n=p.items.filter(i=>i.rem===remId).length;
+  askConfirm('Eliminar remito',`Se eliminará el remito. Sus ${n} ítem${n>1?'s':''} quedarán sin remito.`,()=>{
+    p.rems=p.rems.filter(x=>x.id!==remId);p.items.forEach(i=>{if(i.rem===remId)i.rem=null;});
+    renderAll();showToast(`🗑 Remito eliminado: ${n} ítem${n>1?'s quedaron':' quedó'} sin remito`);
+  });
 }
 
-// GESTIONAR ENTREGA CON REMITO
-function openGER(){
-  document.getElementById('ger-fecha').value='';
-  document.getElementById('btn-ent-ger').disabled=true;
-  renderGERItems();
-  openOV('ov-ger','drw-ger');
+/* ===== Cambios de pestaña ===== */
+function moveTo(p,stage){
+  ['pres','ent','rem','gest'].forEach(t=>S.exp.delete(t+'-'+p.id));
+  Object.keys(S.sel).forEach(k=>{if(k.startsWith(p.id+'|'))delete S.sel[k];});
+  p.stage=stage;S.exp.add(stage+'-'+p.id);
 }
-function renderGERItems(){
-  const cont=document.getElementById('ger-items');
-  if(!cont)return;
-  cont.innerHTML=S.items.map((it,i)=>`
-    <div class="dr-item">
-      <div class="dr-item-top"><span class="badge b${it.tipo}">${it.tipo}</span><span style="font-size:12px;font-weight:500">${it.cant} ${it.name}</span>${it.remito?'<span class="badge bAPR" style="margin-left:auto">✓ Remito</span>':'<span class="badge bREM" style="margin-left:auto">Sin remito</span>'}</div>
-      <div class="dr-item-row">
-        <button class="icb ok">✓ Ver pres.</button>
-        ${it.remito?`<button class="icb ok">👁 remito</button><button class="icb del" onclick="delRemGER(${i})">🗑</button>`:`<button class="icb" onclick="uploadRemGER(${i})">📎 Adjuntar remito</button>`}
-      </div>
-    </div>`).join('');
-}
-function uploadRemGER(idx){S.items[idx].remito=true;renderGERItems();renderEntItems();showToast('✅ Remito cargado para '+S.items[idx].name);}
-function delRemGER(idx){S.items[idx].remito=false;renderGERItems();renderEntItems();}
-function checkGER(){document.getElementById('btn-ent-ger').disabled=!document.getElementById('ger-fecha').value;}
-function confirmEntConRemito(){
-  S.fechaEnt=document.getElementById('ger-fecha').value;
-  closeOV('ov-ger','drw-ger');
-  if(S.items.every(i=>i.remito)) moverAGestionadas();
-  else moverARemito();
+function gestionarEntrega(pid){
+  const p=gp(pid);if(!p.items.every(i=>i.pres!=null))return;
+  p.faut=TODAY;moveTo(p,'ent');renderAll();stab('ent');
+  showToast(`✅ Pedido #${p.id} movido a Pendientes de entrega`);
 }
 
-// MOVER A PENDIENTES DE REMITO
-function moverARemito(){
-  document.getElementById('tbody-ent').innerHTML='<tr><td colspan="15" class="empty">No hay pedidos pendientes de entrega.</td></tr>';
-  document.getElementById('pag-e').textContent='0–0 de 0';
-  document.getElementById('tbody-rem').innerHTML=`
-    <tr class="dr" id="r43r"><td><button class="chev" onclick="toggleExp('e43r',this)">▶</button></td>
-    <td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td>
-    <td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td>
-    <td>25/08/2026</td><td>26/08/2026</td><td>Alan Poleri</td>
-    <td>${S.fechaEnt}</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
-    <td><div class="dd"><button class="dots-btn" onclick="toggleDD('dd43r')">⋮</button><div class="ddm" id="dd43r"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div></div></div></td>
-    </tr>
-    <tr class="exp-tr" id="e43r"><td class="exp-td" colspan="14">
-      <table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th>REMITO</th><th style="width:36px">🗑</th></tr></thead>
-      <tbody id="rem-tbody"></tbody></table>
-      <div class="sub-acts"><span class="hint" id="rem-hint">Cargá los remitos pendientes para mover a Gestionadas</span><button class="btn btn-teal" id="btn-completar" onclick="completarRemitos()" disabled>Completar → Gestionadas</button></div>
-    </td></tr>`;
-  document.getElementById('pag-r').textContent='1–1 de 1';
-  document.getElementById('home-rem').textContent='1';
-  renderRemItems();
-  stab('rem');
-  showToast('⚠️ Pedido #43 movido a Pendientes de remito');
+/* ===== Remitos (mismo patrón de checks) ===== */
+function openRM(pid,tab){
+  const p=gp(pid),list=[...selOf(pid,tab)];if(!list.length)return;
+  S.ctx={kind:'rm',pid,tab,items:list,file:false};
+  $('rm-items').innerHTML=itemRows(p,list);$('rm-ok').classList.remove('show');$('btn-save-rm').disabled=true;
+  openOV('ov-rm','drw-rm');
 }
-function renderRemItems(){
-  const tb=document.getElementById('rem-tbody');
-  if(!tb)return;
-  tb.innerHTML=S.items.map((it,i)=>`
-    <tr>
-      <td><span class="badge b${it.tipo}">${it.tipo}</span></td><td>${it.cant}</td><td>${it.name}</td>
-      <td><button class="icb ok">✓ Ver pres.</button></td>
-      <td>${it.remito?`<button class="icb ok">✓ remito</button>`:`<button class="icb" onclick="uploadRemRem(${i})">📎 Adjuntar</button>`}</td>
-      <td>${it.remito?`<button class="icb del" onclick="delRemRem(${i})">🗑</button>`:'—'}</td>
-    </tr>`).join('');
-  const all=S.items.every(i=>i.remito);
-  const btn=document.getElementById('btn-completar');
-  if(btn){btn.disabled=!all;const h=document.getElementById('rem-hint');if(h){h.textContent=all?'✅ Todos los remitos cargados — podés mover a Gestionadas':'Cargá los remitos pendientes para mover a Gestionadas';h.className=all?'hint ok':'hint';}}
-}
-function uploadRemRem(idx){S.items[idx].remito=true;renderRemItems();showToast('✅ Remito cargado para '+S.items[idx].name);if(S.items.every(i=>i.remito)){setTimeout(()=>moverAGestionadas(),500);}}
-function delRemRem(idx){S.items[idx].remito=false;renderRemItems();}
-function completarRemitos(){moverAGestionadas();}
-
-// MOVER A GESTIONADAS
-function moverAGestionadas(){
-  document.getElementById('tbody-rem').innerHTML='<tr><td colspan="14" class="empty">No hay pedidos pendientes de remito.</td></tr>';
-  document.getElementById('pag-r').textContent='0–0 de 0';
-  document.getElementById('home-rem').textContent='0';
-  const tb=document.getElementById('tbody-gest');
-  tb.insertAdjacentHTML('afterbegin',`
-    <tr class="dr" id="r43g"><td><button class="chev" onclick="toggleExp('e43g',this)">▶</button></td>
-    <td><strong>43</strong></td><td><span class="badge bI">I</span> <span class="badge bM">M</span></td>
-    <td>999038</td><td>AUT LEVE B GUARDIA QA SENTINEL</td><td>99903801</td>
-    <td>25/08/2026</td><td>25/08/2026</td><td>26/08/2026</td><td>Alan Poleri</td>
-    <td>${S.fechaEnt}</td><td>Centro Medico Nogoya San Justo [Rkt]</td><td>Ayioperador Tramitador Qa</td><td>Prueba Aud Test</td>
-    <td><div class="dd"><button class="dots-btn" onclick="toggleDD('dd43g')">⋮</button><div class="ddm" id="dd43g"><div class="ddi" onclick="openM('mOrden')">📄 Ver Orden Médica</div></div></div></td>
-    </tr>
-    <tr class="exp-tr" id="e43g"><td class="exp-td" colspan="15">
-      <table class="sub-tbl"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>PRES. AUTORIZADO</th><th>REMITO</th></tr></thead>
-      <tbody>${S.items.map(it=>`<tr><td><span class="badge b${it.tipo}">${it.tipo}</span></td><td>${it.cant}</td><td>${it.name}</td><td><button class="icb ok">✓ Ver</button></td><td><button class="icb ok">✓ Ver</button></td></tr>`).join('')}</tbody>
-      </table></td></tr>`);
-  const count=tb.querySelectorAll('tr.dr').length;
-  document.getElementById('pag-g').textContent=`1–${count} de ${count}`;
-  stab('gest');
-  showToast('🎉 Pedido #43 movido a Gestionadas exitosamente');
+function simUploadRM(){S.ctx.file=true;$('rm-ok').classList.add('show');$('btn-save-rm').disabled=false;}
+function saveRM(){
+  const c=S.ctx,p=gp(c.pid),id=++UID,n=c.items.length;
+  p.rems.push({id,file:`Remito_${p.id}_${id}.pdf`});c.items.forEach(i=>p.items[i].rem=id);
+  selOf(p.id,c.tab).clear();closeOV('ov-rm','drw-rm');
+  if(p.stage==='rem'&&p.items.every(i=>i.rem!=null)){
+    moveTo(p,'gest');renderAll();stab('gest');showToast(`🎉 Pedido #${p.id} completado y movido a Gestionadas`);
+  }else{renderAll();showToast(`✅ Remito cargado para ${n} ítem${n>1?'s':''}`);}
 }
 
-// TOAST
-function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+/* ===== Gestionar entrega ===== */
+function infoCard(p){return `<div class="dr-info"><div class="dr-info-title">Pedido: #${p.id} <span class="badge bAUT">Autorizado</span></div><div class="dr-info-row"><strong>Solicitante:</strong> ${p.solic}</div><div class="dr-info-row"><strong>Fecha de solicitud:</strong> ${p.fsol}</div><div class="dr-info-row"><strong>Centro Médico:</strong> ${p.prest}</div></div>`;}
+function entregaItems(p,conRemito){
+  return `<div class="item-list">${p.items.map(it=>{
+    const pr=p.pres.find(x=>x.id===it.pres),r=p.rems.find(x=>x.id===it.rem);
+    return `<div class="il">${tipoB(it.tipo)}<span style="flex:1"><strong>${it.cant}</strong> ${it.name}</span><span class="pchip"><span class="pn">✓ ${pr.prestador}</span>${eyeB(pr.file)}</span>${conRemito?(r?`<span class="pchip"><span class="pn">✓ Remito</span>${eyeB(r.file)}</span>`:'<span class="badge bREM">Sin remito</span>'):''}</div>`;}).join('')}</div>`;
+}
+function fechaObs(kind){return `<div class="fl" style="margin-bottom:12px"><label class="lbl">Fecha de entrega <span class="rq">*</span></label><input type="date" id="${kind}-fecha" oninput="checkEnt('${kind}')" style="max-width:200px"/><div class="fhint">Obligatoria para habilitar "Entregado".</div></div><div class="fl"><label class="lbl">Observaciones</label><textarea rows="2" placeholder="Ingrese la observación" style="resize:none"></textarea></div>`;}
+function openGE(pid){
+  const p=gp(pid);if(!p.items.every(i=>i.pres!=null))return;
+  S.ctx={pid};document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('open'));
+  $('ge-body').innerHTML=infoCard(p)+`<span class="lbl">Ítems y presupuesto autorizado</span>`+entregaItems(p,false)+fechaObs('ge')+`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:7px 10px;font-size:11px;color:#92400e;margin-top:10px">💡 Sin remito, el pedido pasa a <strong>Pendientes de remito</strong>.</div>`;
+  $('btn-ent-ge').disabled=true;openOV('ov-ge','drw-ge');
+}
+function openGER(pid){
+  const p=gp(pid);if(!p.rems.length||!p.items.every(i=>i.pres!=null))return;
+  S.ctx={pid};
+  $('ger-body').innerHTML=infoCard(p)+`<span class="lbl">Ítems — presupuesto y remito</span>`+entregaItems(p,true)+fechaObs('ger')+`<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r);padding:7px 10px;font-size:11px;color:#92400e;margin-top:10px">💡 Si todos los ítems tienen remito pasa a <strong>Gestionadas</strong>; si falta alguno, a <strong>Pendientes de remito</strong>.</div>`;
+  $('btn-ent-ger').disabled=true;openOV('ov-ger','drw-ger');
+}
+function checkEnt(kind){$('btn-ent-'+kind).disabled=!$(kind+'-fecha').value;}
+function confirmEntrega(kind){
+  const p=gp(S.ctx.pid);p.fent=toDMY($(kind+'-fecha').value);
+  closeOV('ov-'+kind,'drw-'+kind);
+  if(p.items.every(i=>i.rem!=null)){moveTo(p,'gest');renderAll();stab('gest');showToast(`🎉 Pedido #${p.id} movido a Gestionadas`);}
+  else{moveTo(p,'rem');renderAll();stab('rem');showToast(`⚠️ Pedido #${p.id} movido a Pendientes de remito`);}
+}
+
+/* ===== Inicio ===== */
+renderAll();stab('pres');
 </script>
 </body>
 </html>

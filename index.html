@@ -269,6 +269,21 @@ tr.expand-row td{background:#f8fafc;padding:0}
 .legend span{display:flex;align-items:center;gap:4px}
 .notification-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);display:inline-block}
 hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
+
+/* ===== v1.1 ===== */
+.dd-item.off{color:#9ca3af;cursor:not-allowed}
+.dd-item.off:hover{background:transparent;color:#9ca3af}
+.rec-list{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.rec-item{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:#f8fafc;border-radius:6px;padding:6px 10px;font-size:12px}
+.rec-item span.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-hint{font-size:11px;color:var(--muted);margin-top:6px}
+.rec-hint.ok{color:#0f6e56}
+.rec-hint.err{color:#b91c1c}
+.mode-banner{background:#eef6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:10px;display:none}
+.mode-banner.show{display:block}
+.dialog.wide{width:460px}
+.file-row{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:#f8fafc;border-radius:6px;padding:7px 10px;margin-bottom:6px;font-size:12px;color:var(--text)}
+.file-row .n{flex:1}
 </style>
 </head>
 <body>
@@ -644,7 +659,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
 
         <!-- NUEVO REQUERIMIENTO: Tab unificada -->
         <div class="info-unified">
-          ℹ️ <span><strong>Nuevo:</strong> Los pedidos de insumos y medicación se solicitan desde un único formulario. El indicador <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> identifica cada ítem.</span>
+          ℹ️ <span><strong>Nuevo:</strong> un único pedido para insumos y medicación (indicador <strong style="color:#0f6e56">I</strong> / <strong style="color:#1e40af">M</strong> por ítem). Cada pedido requiere al menos <strong>1 receta médica</strong>. Mientras está en <strong>Solicitado</strong> se puede <strong>editar</strong>, y desde ⋮ se puede <strong>repetir</strong> un pedido anterior.</span>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -652,7 +667,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
           <div class="ins-tabs">
             <div class="ins-tab active">Insumos y Medicación</div>
           </div>
-          <button class="btn btn-primary" onclick="openDrawer()">Nuevo Pedido</button>
+          <button class="btn btn-primary" onclick="openNew()">Nuevo Pedido</button>
         </div>
 
         <div class="tbl-wrap">
@@ -671,39 +686,7 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
               <th>ESTADO</th>
               <th>ACCIONES</th>
             </tr></thead>
-            <tbody id="insumos-tbody">
-              <!-- Pedido existente #41 -->
-              <tr class="data-row">
-                <td><button class="chev-btn" onclick="toggleExp('exp41',this)">▶</button></td>
-                <td style="font-weight:600">41</td>
-                <td><span class="badge badge-I">I</span></td>
-                <td>24/08/2026</td>
-                <td>—</td>
-                <td><span class="orange-date">31/08/2026</span></td>
-                <td>AyiOperador Tramitador QA</td>
-                <td>CENTRO MEDICO NOGOYA SAN JUSTO [RKT]</td>
-                <td>Alan Poleri</td>
-                <td>Compras</td>
-                <td><span class="badge badge-apr">Aprobado</span></td>
-                <td>
-                  <div class="dropdown">
-                    <button class="dots-btn" onclick="toggleDD('dd41')">⋮</button>
-                    <div class="dd-menu" id="dd41">
-                      <div class="dd-item">👁 Ver orden médica</div>
-                      <div class="dd-item">📋 Ver presupuestos</div>
-                      <div class="dd-item">🧾 Ver remitos</div>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-              <tr class="expand-none" id="exp41">
-                <td colspan="12">
-                  <div class="expand-inner">
-                    <table class="expand-sub-table">
-                      <thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>ESTADO</th></tr></thead>
-                      <tbody>
-                        <tr><td><span class="badge badge-I">I</span></td><td>21</td><td>DICLOFENAC</td><td><span class="badge badge-apr">Aprobado</span></td></tr>
-                      </tbody>
+            <tbody id="insumos-tbody"></tbody>
                     </table>
                   </div>
                 </td>
@@ -728,10 +711,11 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
 <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
 <div class="drawer" id="drawer">
   <div class="drawer-hdr">
-    <div class="drawer-title">Nuevo pedido de insumos y medicación</div>
+    <div class="drawer-title" id="dr-title">Nuevo pedido de insumos y medicación</div>
     <button onclick="closeDrawer()" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--muted);line-height:1">×</button>
   </div>
   <div class="drawer-body">
+    <div class="mode-banner" id="mode-banner"></div>
     <div class="dr-ts" id="dr-ts">Fecha de carga: 25/8/2026 - 10:12:30</div>
 
     <!-- Items table -->
@@ -813,10 +797,15 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
       </div>
     </div>
 
-    <div class="upload-zone">
-      <div class="upload-icon">⬆</div>
-      <div class="upload-hint">Subir o arrastrar archivo aquí.</div>
-      <button class="btn btn-sm">Seleccionar Orden Médica</button>
+    <div class="form-group" style="margin-top:12px">
+      <label>Recetas médicas <span class="req">*</span></label>
+      <div class="upload-zone" style="margin-top:4px">
+        <div class="upload-icon">⬆</div>
+        <div class="upload-hint">Subir o arrastrar archivo aquí.</div>
+        <button class="btn btn-sm" onclick="addReceta()">Seleccionar receta</button>
+      </div>
+      <div class="rec-list" id="dr-recetas"></div>
+      <div class="rec-hint" id="rec-hint">Obligatorio adjuntar al menos 1 receta. Podés adjuntar varias: los ítems del pedido pueden tener recetas distintas.</div>
     </div>
   </div>
   <div class="drawer-ftr">
@@ -838,8 +827,18 @@ hr.sep{border:none;border-top:0.5px solid var(--border);margin:10px 0}
   </div>
 </div>
 
+<!-- ======== DIALOG: ARCHIVOS ======== -->
+<div class="dialog-overlay" id="dialog-files" onclick="closeFiles()">
+  <div class="dialog wide" onclick="event.stopPropagation()">
+    <div class="dialog-title" id="files-title">Archivos</div>
+    <div class="dialog-sep"></div>
+    <div class="dialog-body" id="files-body"></div>
+    <div class="dialog-ftr"><button class="btn btn-primary" onclick="closeFiles()">Cerrar</button></div>
+  </div>
+</div>
+
 <!-- ======== TOAST ======== -->
-<div class="toast" id="toast">✅ El insumo se ha creado correctamente <button class="toast-close" onclick="hideToast()">✕</button></div>
+<div class="toast" id="toast"><span id="toast-msg">✅ El insumo se ha creado correctamente</span> <button class="toast-close" onclick="hideToast()">✕</button></div>
 
 <script>
 // ===== NAVIGATION =====
@@ -896,7 +895,8 @@ function checkAceptar(){
   const hasFecha=document.getElementById('dr-fecha').value;
   const hasCentro=document.getElementById('dr-centro').value.trim();
   const hasCosto=document.getElementById('dr-costo').value;
-  document.getElementById('btn-aceptar').disabled=!(hasItems&&hasFecha&&hasCentro&&hasCosto);
+  const hasReceta=(typeof D!=='undefined')&&D.recetas.length>0;
+  document.getElementById('btn-aceptar').disabled=!(hasItems&&hasFecha&&hasCentro&&hasCosto&&hasReceta);
 }
 document.getElementById('dr-centro').addEventListener('input',checkAceptar);
 
@@ -962,77 +962,122 @@ function confirmNewItem(){
 }
 
 // ===== TOAST =====
-function showToast(){
+function showToast(msg){
   const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg||'✅ El insumo se ha creado correctamente';
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),3000);
+  clearTimeout(showToast.t);
+  showToast.t=setTimeout(()=>t.classList.remove('show'),3500);
 }
 function hideToast(){document.getElementById('toast').classList.remove('show')}
 
-// ===== SUBMIT PEDIDO =====
+// ===== DATOS =====
+const TODAY=(()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();})();
+const PEDS=[
+ {num:41,estado:'Aprobado',fsol:'24/08/2026',fent:'—',fren:'31/08/2026',centro:'CENTRO MEDICO NOGOYA SAN JUSTO [RKT]',auditor:'Alan Poleri',costo:'alto',obs:'',
+  recetas:['receta_diclofenac_41.pdf'],orden:'orden_medica_firmada_41.pdf',items:[{tipo:'I',name:'DICLOFENAC',qty:21,estado:'Aprobado'}]},
+ {num:40,estado:'Solicitado',fsol:'25/08/2026',fent:'—',fren:'01/09/2026',centro:'CENTRO MEDICO NOGOYA SAN JUSTO [RKT]',auditor:'—',costo:'alto',obs:'',
+  recetas:['receta_40.pdf'],orden:null,items:[{tipo:'I',name:'JERINGAS',qty:10,estado:'Solicitado'},{tipo:'M',name:'DICLOFENAC',qty:2,estado:'Solicitado'}]}
+];
 let nextPedido=42;
-function submitPedido(){
-  const items=document.getElementById('dr-items').querySelectorAll('tr.item-row');
-  const fecha=document.getElementById('dr-fecha').value;
-  const centro=document.getElementById('dr-centro').value;
-  const costo=document.getElementById('dr-costo').value;
-  const area=costo==='alto'?'Compras':'Ortopedia';
-  // Build items array
-  const itemsData=[];
-  items.forEach(r=>{
-    const tipo=r.querySelector('.dr-tipo-badge').textContent.trim();
-    const name=r.cells[1].textContent;
-    const qty=r.cells[2].textContent;
-    itemsData.push({tipo,name,qty});
-  });
-  // Determine main tipo badge
-  const tipoSet=new Set(itemsData.map(i=>i.tipo));
-  let tipoBadge='';
-  tipoSet.forEach(t=>tipoBadge+=`<span class="badge badge-${t}" style="margin-right:2px">${t}</span>`);
-  const pedNum=nextPedido++;
-  // Insert new row
-  const tbody=document.getElementById('insumos-tbody');
-  const expId=`exp${pedNum}`;
-  // Main row
-  const mainRow=document.createElement('tr');
-  mainRow.className='data-row';
-  mainRow.innerHTML=`
-    <td><button class="chev-btn" onclick="toggleExp('${expId}',this)">▶</button></td>
-    <td style="font-weight:600">${pedNum}</td>
-    <td>${tipoBadge}</td>
-    <td>${new Date().toLocaleDateString('es-AR')}</td>
-    <td>—</td>
-    <td>${fecha}</td>
-    <td>AyiOperador Tramitador QA</td>
-    <td>${centro.toUpperCase()||'—'}</td>
-    <td>—</td>
-    <td>${area}</td>
-    <td><span class="badge badge-sol">Solicitado</span></td>
-    <td><div class="dropdown"><button class="dots-btn" onclick="toggleDD('dd${pedNum}')">⋮</button><div class="dd-menu" id="dd${pedNum}"><div class="dd-item">👁 Ver orden médica</div><div class="dd-item">📋 Ver presupuestos</div><div class="dd-item">🧾 Ver remitos</div></div></div></td>`;
-  tbody.insertBefore(mainRow,tbody.firstChild);
-  // Expand row
-  let itemsHtml='';
-  itemsData.forEach(i=>{itemsHtml+=`<tr><td><span class="badge badge-${i.tipo}">${i.tipo}</span></td><td>${i.qty}</td><td>${i.name}</td><td><span class="badge badge-sol">Solicitado</span></td></tr>`});
-  const expRow=document.createElement('tr');
-  expRow.className='expand-none';
-  expRow.id=expId;
-  expRow.innerHTML=`<td colspan="12"><div class="expand-inner"><table class="expand-sub-table"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>ESTADO</th></tr></thead><tbody>${itemsHtml}</tbody></table></div></td>`;
-  mainRow.insertAdjacentElement('afterend',expRow);
-  // Update pagination count
-  const total=tbody.querySelectorAll('tr.data-row').length;
-  document.getElementById('pag-count').textContent=`1–${total} de ${total}`;
-  // Reset drawer
-  document.getElementById('dr-items').innerHTML='<tr id="dr-empty"><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;font-size:12px;font-style:italic">Agregá ítems usando el formulario de abajo</td></tr>';
-  document.getElementById('dr-fecha').value='';
-  document.getElementById('dr-centro').value='';
-  document.getElementById('dr-costo').value='';
-  document.getElementById('dr-obs').value='';
-  document.getElementById('costo-hint').style.display='none';
-  document.getElementById('btn-aceptar').disabled=true;
-  closeDrawer();
-  // Auto-expand new row
-  setTimeout(()=>{mainRow.querySelector('.chev-btn').click()},200);
+const EXP=new Set();
+const gp=n=>PEDS.find(p=>p.num===n);
+const badgeEstado=e=>e==='Aprobado'?'<span class="badge badge-apr">Aprobado</span>':'<span class="badge badge-sol">Solicitado</span>';
+
+// ===== MENÚ ⋮ =====
+function menuHTML(p){
+  const sol=p.estado==='Solicitado';
+  let h=sol?'<div class="dd-item off" title="Disponible cuando Auditoría Médica apruebe el pedido">👁 Ver orden médica</div>':`<div class="dd-item" onclick="openOrden(${p.num})">👁 Ver orden médica</div>`;
+  h+=`<div class="dd-item" onclick="openReceta(${p.num})">🩺 Ver receta médica</div>`;
+  h+=sol?`<div class="dd-item" onclick="openEdit(${p.num})">✏️ Editar pedido</div>`:'<div class="dd-item off" title="Solo se puede editar mientras está en estado Solicitado">✏️ Editar pedido</div>';
+  h+=`<div class="dd-item" onclick="openRepeat(${p.num})">🔁 Repetir pedido</div>`;
+  if(!sol)h+='<div class="dd-item">📋 Ver presupuestos</div><div class="dd-item">🧾 Ver remitos</div>';
+  return h;
 }
+
+// ===== TABLA =====
+function renderTable(){
+  const tbody=document.getElementById('insumos-tbody');
+  const list=[...PEDS].sort((a,b)=>b.num-a.num);
+  tbody.innerHTML=list.map(p=>{
+    const open=EXP.has(p.num);
+    const tipos=[...new Set(p.items.map(i=>i.tipo))].sort().map(t=>`<span class="badge badge-${t}" style="margin-right:2px">${t}</span>`).join('');
+    const ren=p.estado==='Aprobado'?`<span class="orange-date">${p.fren}</span>`:p.fren;
+    const sub=p.items.map(i=>`<tr><td><span class="badge badge-${i.tipo}">${i.tipo}</span></td><td>${i.qty}</td><td>${i.name}</td><td>${badgeEstado(p.estado)}</td></tr>`).join('');
+    return `<tr class="data-row"><td><button class="chev-btn ${open?'open':''}" onclick="toggleExp('exp${p.num}',this);toggleOpen(${p.num})">▶</button></td>
+      <td style="font-weight:600">${p.num}</td><td>${tipos}</td><td>${p.fsol}</td><td>${p.fent}</td><td>${ren}</td><td>AyiOperador Tramitador QA</td><td>${p.centro}</td><td>${p.auditor}</td><td>${p.costo==='alto'?'Compras':'Ortopedia'}</td><td>${badgeEstado(p.estado)}</td>
+      <td><div class="dropdown"><button class="dots-btn" onclick="toggleDD('dd${p.num}')">⋮</button><div class="dd-menu" id="dd${p.num}">${menuHTML(p)}</div></div></td></tr>
+      <tr class="expand-none ${open?'show':''}" id="exp${p.num}"><td colspan="12"><div class="expand-inner"><table class="expand-sub-table"><thead><tr><th>TIPO</th><th>CANTIDAD</th><th>INSUMO / MEDICACIÓN</th><th>ESTADO</th></tr></thead><tbody>${sub}</tbody></table></div></td></tr>`;
+  }).join('');
+  document.getElementById('pag-count').textContent=`1–${list.length} de ${list.length}`;
+}
+function toggleOpen(n){if(EXP.has(n))EXP.delete(n);else EXP.add(n);}
+
+// ===== ARCHIVOS (orden médica / recetas) =====
+function openFiles(title,intro,names){
+  document.getElementById('files-title').textContent=title;
+  document.getElementById('files-body').innerHTML=`<p style="margin-bottom:10px">${intro}</p>`+names.map(n=>`<div class="file-row"><span style="color:#e53935">📄</span><span class="n">${n}</span><button class="btn btn-sm">👁 Ver</button></div>`).join('');
+  document.getElementById('dialog-files').classList.add('open');
+}
+function closeFiles(){document.getElementById('dialog-files').classList.remove('open');}
+function openOrden(n){const p=gp(n);openFiles('Orden médica — Pedido #'+n,'Orden médica firmada y sellada que cargó Auditoría Médica.',[p.orden]);}
+function openReceta(n){const p=gp(n);openFiles('Recetas médicas — Pedido #'+n,`Recetas que adjuntaste al crear el pedido (${p.recetas.length}).`,p.recetas);}
+
+// ===== DRAWER: nuevo / editar / repetir =====
+let D={mode:'new',num:null,recetas:[]};
+function renderRecetas(){
+  const l=document.getElementById('dr-recetas'),h=document.getElementById('rec-hint');
+  l.innerHTML=D.recetas.map((r,i)=>`<div class="rec-item"><span style="color:#e53935">📄</span><span class="n">${r}</span><button class="btn-del" title="Quitar" onclick="delReceta(${i})">🗑</button></div>`).join('');
+  if(D.recetas.length){h.className='rec-hint ok';h.textContent=`${D.recetas.length} receta${D.recetas.length>1?'s':''} adjunta${D.recetas.length>1?'s':''}. Podés agregar más si hace falta.`;}
+  else{h.className='rec-hint err';h.textContent='Obligatorio adjuntar al menos 1 receta. Podés adjuntar varias: los ítems del pedido pueden tener recetas distintas.';}
+  checkAceptar();
+}
+let recN=0;
+function addReceta(){D.recetas.push(`receta_medica_${++recN}.pdf`);renderRecetas();}
+function delReceta(i){D.recetas.splice(i,1);renderRecetas();}
+function resetDrawer(){
+  document.getElementById('dr-items').innerHTML='<tr id="dr-empty"><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;font-size:12px;font-style:italic">Agregá ítems usando el formulario de abajo</td></tr>';
+  ['dr-fecha','dr-centro','dr-costo','dr-obs','dr-item-name'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('dr-item-qty').value=1;
+  document.getElementById('costo-hint').style.display='none';
+  D.recetas=[];
+}
+function setDrawer(mode,p){
+  D.mode=mode;D.num=p?p.num:null;resetDrawer();
+  const t=document.getElementById('dr-title'),b=document.getElementById('mode-banner'),ok=document.getElementById('btn-aceptar');
+  if(mode==='new'){t.textContent='Nuevo pedido de insumos y medicación';b.className='mode-banner';ok.textContent='Aceptar';}
+  if(mode==='edit'){t.textContent='Editar pedido #'+p.num;b.className='mode-banner show';b.textContent='Estás editando un pedido en estado Solicitado. Podés cambiar ítems, datos y recetas.';ok.textContent='Guardar cambios';}
+  if(mode==='repeat'){t.textContent='Repetir pedido #'+p.num;b.className='mode-banner show';b.textContent='Se copiaron los datos del pedido #'+p.num+'. Revisalos, ajustá lo que haga falta y confirmá para crear un pedido nuevo.';ok.textContent='Crear pedido';}
+  if(p){
+    p.items.forEach(i=>insertItem(i.name,i.qty,i.tipo));
+    document.getElementById('dr-centro').value=p.centro;
+    document.getElementById('dr-costo').value=p.costo;updateCostoHint();
+    document.getElementById('dr-obs').value=p.obs||'';
+    if(mode==='edit')document.getElementById('dr-fecha').value=p.fren;
+    D.recetas=[...p.recetas];
+  }
+  renderRecetas();openDrawer();
+}
+function openNew(){setDrawer('new',null);}
+function openEdit(n){document.querySelectorAll('.dd-menu.open').forEach(m=>m.classList.remove('open'));setDrawer('edit',gp(n));}
+function openRepeat(n){document.querySelectorAll('.dd-menu.open').forEach(m=>m.classList.remove('open'));setDrawer('repeat',gp(n));}
+
+// ===== GUARDAR =====
+function submitPedido(){
+  const items=[...document.getElementById('dr-items').querySelectorAll('tr.item-row')].map(r=>({
+    tipo:r.querySelector('.dr-tipo-badge').textContent.trim(),name:r.cells[1].textContent,qty:r.cells[2].textContent}));
+  const data={fren:document.getElementById('dr-fecha').value,centro:document.getElementById('dr-centro').value.trim().toUpperCase(),
+    costo:document.getElementById('dr-costo').value,obs:document.getElementById('dr-obs').value,recetas:[...D.recetas]};
+  if(D.mode==='edit'){
+    const p=gp(D.num);Object.assign(p,data);p.items=items.map(i=>({...i,estado:'Solicitado'}));
+    renderTable();closeDrawer();showToast('✅ Pedido #'+p.num+' actualizado correctamente');return;
+  }
+  const num=nextPedido++;
+  PEDS.push({num,estado:'Solicitado',fsol:TODAY,fent:'—',auditor:'—',orden:null,...data,items:items.map(i=>({...i,estado:'Solicitado'}))});
+  EXP.add(num);renderTable();closeDrawer();
+  showToast(D.mode==='repeat'?'✅ Pedido #'+num+' creado a partir del #'+D.num:'✅ Pedido #'+num+' solicitado correctamente');
+}
+renderTable();
 </script>
 </body>
 </html>
